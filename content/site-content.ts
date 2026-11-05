@@ -5,6 +5,7 @@ export const navItems = [
   { href: "/menu", label: "Menu" },
   { href: "/story", label: "Story" },
   { href: "/order", label: "Order" },
+  { href: "https://shop.sourdoughhousebakery.com/", label: "Shop" },
   { href: "/contact", label: "Contact" }
 ];
 
