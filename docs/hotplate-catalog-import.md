@@ -21,3 +21,9 @@ Updated two existing website records: Italian Herb and Cheddar Bread now uses it
 Before the atomic catalog upsert, saved the catalog, categories, local seed data, and affected IDs to `.qa/catalog-backups/2026-09-05T18-27-14.276Z.json`. Read-back verified the two updates and that all other records remained unchanged. No records were added or hidden during this refresh.
 
 Verified the public website at `https://www.sourdoughhousebakery.com/menu`: four live products, six separate catalog products, all six catalog photos loaded, and package prices visible in the lemon-scone and birthday-cookie detail modals. This was a data-only refresh; no deployment or Hotplate changes were made. Future source changes require another refresh.
+
+## November 26, 2026 refresh
+
+Matt approved the red `sourdoughhousebakery.com` Chrome profile and verified seller storefront `sourdoughhouse43` for this run. Reviewed 31 saved Hotplate Items and confirmed that no drops were active. The website catalog now shows 25 cards after grouping package sizes. Added 19 cards, restored Classic Original Sourdough using its existing record, refreshed the five matching cards, and hid Lemon Blueberry Sourdough Cake because it was absent from the saved list. Five cards use the site's dragonfly logo until product photos are available. The Snickerdoodle Cookie Box stayed separate because its package description differed from the standard six-pack.
+
+Saved the previous database catalog, categories and local seed to the ignored backup `.qa/catalog-backups/pre-sync-2026-11-26T23-37-00.322Z.json`. Verified all catalog rows through Supabase read-back, updated the local seed, and verified 25 cards and grouped Orange Cinnamon Roll prices on the production menu. This was a one-time catalog refresh. A later refresh can pick up Hotplate photos once they are added.
