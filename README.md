@@ -67,9 +67,20 @@ Open `/admin` locally to edit the catalog, hero, announcement, contact details, 
 
 By default, local edits persist to JSON files under `data/`. Set `ADMIN_DATA_SOURCE=supabase` to use the Supabase implementation instead.
 
+### Menu & Catalog
+
+- Use **Items per page** to show 10, 20, 40, or 80 items. **Sort by** controls the admin list and offers catalog order, name, category, and visibility.
+- **Add item** and **Edit** open a dialog for item details, photos, and visibility. Click a photo thumbnail to enlarge it, upload a replacement, or expand **Use an image URL**. **Save item** applies the changes, and **Cancel** discards the draft.
+- Use **Reorder What We Bake** to drag items into storefront order or move them with the arrow buttons. Click **Save order** to apply it. Homepage featured items keep their existing order.
+- On the public menu at `/menu`, **What We Bake** defaults to **All categories**. Shoppers can filter with category buttons for up to six categories or a dropdown for longer lists. Results follow the saved storefront order.
+
+The [November 26 Hotplate refresh notes](docs/hotplate-catalog-import.md#november-26-2026-refresh) document the catalog refresh, package grouping, and verification.
+
 ## Supabase Setup
 
 Run `supabase/schema.sql` in the Supabase SQL editor, then create a public storage bucket named `site-assets`.
+
+For an existing database, apply the [What We Bake ordering migration](supabase/migrations/20261127183000_catalog_menu_order.sql) before deploying the catalog ordering controls. It adds a separate storefront order and preserves the current display order until an admin saves a new one.
 
 Seed the current local JSON data into Supabase:
 

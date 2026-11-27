@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import type { PublicCatalogItem } from "@/lib/catalog/types";
@@ -24,17 +25,36 @@ export function CatalogGrid({ items, showCategoryFilter = false }: CatalogGridPr
     <>
       {showCategoryFilter && categories.length > 1 && (
         <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <label className="flex max-w-full flex-wrap items-center gap-2 text-sm font-bold text-espresso">
-            Category
-            <select
-              value={activeCategory}
-              onChange={(event) => setCategory(event.target.value)}
-              className="min-h-11 max-w-full rounded-xl border border-espresso/20 bg-white px-3 text-sm text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
-            >
-              <option value="">All categories</option>
-              {categories.map((option) => <option key={option}>{option}</option>)}
-            </select>
-          </label>
+          {categories.length <= 6 ? (
+            <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+              {["", ...categories].map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={activeCategory === option}
+                  onClick={() => setCategory(option)}
+                  className="min-h-11 rounded-full border border-espresso/20 bg-white px-4 text-sm font-bold text-espresso hover:border-rust focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust aria-pressed:border-espresso aria-pressed:bg-espresso aria-pressed:text-cream"
+                >
+                  {option || "All categories"}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <label className="flex max-w-full flex-wrap items-center gap-2 text-sm font-bold text-espresso">
+              Category
+              <span className="relative min-w-0 max-w-full">
+                <select
+                  value={activeCategory}
+                  onChange={(event) => setCategory(event.target.value)}
+                  className="min-h-11 max-w-full appearance-none rounded-xl border border-espresso/20 bg-white pr-10 pl-3 text-sm text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
+                >
+                  <option value="">All categories</option>
+                  {categories.map((option) => <option key={option}>{option}</option>)}
+                </select>
+                <ChevronDown aria-hidden size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
+              </span>
+            </label>
+          )}
           <p role="status" className="text-sm font-semibold text-espresso/65">
             {filteredItems.length} {filteredItems.length === 1 ? "item" : "items"}
           </p>
