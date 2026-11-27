@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-export function AdminLoginForm() {
+export function AdminLoginForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/admin";
@@ -13,6 +13,27 @@ export function AdminLoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+  const googleResult = searchParams.get("google");
+  const googleError = googleResult === "denied"
+    ? "This Google account is not allowed to manage the site."
+    : googleResult === "failed" ? "Google sign-in could not be completed. Please try again." : "";
+
+  async function signInWithGoogle() {
+    setError("");
+    setIsGoogleSubmitting(true);
+
+    try {
+      const { error: googleError } = await createSupabaseBrowserClient().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: new URL("/admin/auth/callback", window.location.origin).href }
+      });
+      if (googleError) throw googleError;
+    } catch {
+      setError("Google sign-in could not start. Please try again.");
+      setIsGoogleSubmitting(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,19 +95,29 @@ export function AdminLoginForm() {
         />
       </label>
 
-      {error ? (
+      {error || googleError ? (
         <p className="rounded-[1rem] border border-rust/20 bg-rust/8 px-4 py-3 text-sm font-bold text-rust" role="alert">
-          {error}
+          {error || googleError}
         </p>
       ) : null}
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isGoogleSubmitting}
         className="inline-flex min-h-12 items-center justify-center rounded-full bg-gold px-6 text-sm font-black text-espresso shadow-soft transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Signing in..." : "Sign in"}
       </button>
+      {googleEnabled && (
+        <button
+          type="button"
+          onClick={signInWithGoogle}
+          disabled={isSubmitting || isGoogleSubmitting}
+          className="min-h-12 rounded-full border border-espresso/20 bg-white px-6 text-sm font-black text-espresso transition hover:bg-cream disabled:opacity-60"
+        >
+          {isGoogleSubmitting ? "Opening Google..." : "Continue with Google"}
+        </button>
+      )}
     </form>
   );
 }

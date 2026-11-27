@@ -21,7 +21,7 @@ export default async function AdminLoginPage() {
         <p>Use the bakery admin account to manage homepage content, catalog items, announcements, and contact details.</p>
       </PageIntro>
       <section className="px-5 pb-20">
-        <AdminLoginForm />
+        <AdminLoginForm googleEnabled={process.env.ADMIN_GOOGLE_LOGIN === "true"} />
       </section>
     </>
   );

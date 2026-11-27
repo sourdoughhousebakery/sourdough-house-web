@@ -19,3 +19,11 @@ Setup:
 7. Set `ADMIN_DATA_SOURCE=supabase`.
 
 `SUPABASE_SECRET_KEY` must stay server-only. Do not expose it with a `NEXT_PUBLIC_` prefix.
+
+## Google sign-in for website admins
+
+1. In the bakery-owned Google Cloud project, use a web OAuth client with the bakery Supabase project's `/auth/v1/callback` URL as an authorized redirect URI. Use an internal consent audience if the bakery Workspace permits it.
+2. In Supabase Auth, enable the Google provider with that client's ID and secret. Store the client secret in Supabase.
+3. In Supabase Auth URL Configuration, add the exact application redirect URL `https://www.sourdoughhousebakery.com/admin/auth/callback`.
+4. Set `ADMIN_GOOGLE_LOGIN=true` on the website after the provider and callback URL are configured. Keep `ADMIN_EMAILS` limited to the bakery's approved admins.
+5. Verify Google sign-in with an allowlisted bakery account, confirm another Google account cannot access admin pages or APIs, and test email/password sign-in.
