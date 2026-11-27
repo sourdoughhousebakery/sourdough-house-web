@@ -8,15 +8,40 @@ import { MenuItemDetailModal, type MenuItemDetail } from "./menu-item-detail-mod
 
 type CatalogGridProps = {
   items: PublicCatalogItem[];
+  showCategoryFilter?: boolean;
 };
 
-export function CatalogGrid({ items }: CatalogGridProps) {
+export function CatalogGrid({ items, showCategoryFilter = false }: CatalogGridProps) {
   const [selectedItem, setSelectedItem] = useState<MenuItemDetail | null>(null);
+
+  const [category, setCategory] = useState("");
+  const categories = Array.from(new Set(items.map((item) => item.category).filter(Boolean)))
+    .sort((first, second) => first.localeCompare(second));
+  const activeCategory = showCategoryFilter && categories.includes(category) ? category : "";
+  const filteredItems = activeCategory ? items.filter((item) => item.category === activeCategory) : items;
 
   return (
     <>
+      {showCategoryFilter && categories.length > 1 && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <label className="flex max-w-full flex-wrap items-center gap-2 text-sm font-bold text-espresso">
+            Category
+            <select
+              value={activeCategory}
+              onChange={(event) => setCategory(event.target.value)}
+              className="min-h-11 max-w-full rounded-xl border border-espresso/20 bg-white px-3 text-sm text-espresso focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
+            >
+              <option value="">All categories</option>
+              {categories.map((option) => <option key={option}>{option}</option>)}
+            </select>
+          </label>
+          <p role="status" className="text-sm font-semibold text-espresso/65">
+            {filteredItems.length} {filteredItems.length === 1 ? "item" : "items"}
+          </p>
+        </div>
+      )}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => {
+        {filteredItems.map((item) => {
           const imageAlt = `${item.name} from Sourdough House Bakery`;
 
           return (

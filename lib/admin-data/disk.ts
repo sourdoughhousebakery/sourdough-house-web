@@ -13,6 +13,8 @@ import {
   updateEditableTestimonial
 } from "@/lib/admin-content/content";
 import {
+  applyCatalogOrder,
+  validateCatalogOrder,
   createCatalogItem,
   deleteCatalogItem,
   getFeaturedCatalogItems,
@@ -24,6 +26,7 @@ import type { AdminDataSource, AssetRepository, CatalogRepository, CategoryRepos
 
 const dataDir = path.join(process.cwd(), "data");
 const catalogPath = path.join(dataDir, "catalog-items.json");
+const catalogOrderPath = path.join(dataDir, "catalog-order.json");
 const categoriesPath = path.join(dataDir, "catalog-categories.json");
 const contentPath = path.join(dataDir, "admin-content.json");
 
@@ -48,8 +51,8 @@ export class DiskAdminDataSource implements AdminDataSource {
 
   constructor() {
     this.catalog = {
-      list: () => this.readCatalog(),
-      listPublic: async () => getPublicCatalogItems(await this.readCatalog()),
+      list: () => this.readOrderedCatalog(),
+      listPublic: async () => getPublicCatalogItems(await this.readOrderedCatalog()),
       listFeatured: async (limit = 3) => getFeaturedCatalogItems(await this.readCatalog(), limit),
       get: async (id) => (await this.readCatalog()).find((item) => item.id === id) ?? null,
       create: async (input = {}) => {
@@ -69,6 +72,13 @@ export class DiskAdminDataSource implements AdminDataSource {
         if (!updated) throw new Error(`Catalog item ${id} was not found.`);
         await this.writeCatalog(updatedItems);
         return updated;
+      },
+      reorder: async (ids) => {
+        const items = await this.readCatalog();
+        validateCatalogOrder(items, ids);
+        const ordered = applyCatalogOrder(items, ids);
+        await writeJson(catalogOrderPath, ids);
+        return ordered;
       },
       delete: async (id) => {
         await this.writeCatalog(deleteCatalogItem(await this.readCatalog(), id));
@@ -172,6 +182,17 @@ export class DiskAdminDataSource implements AdminDataSource {
       link: async (url) => ({ url }),
       upload: async (file) => ({ url: await file.text() })
     };
+  }
+
+  private async readOrderedCatalog() {
+    const [items, order] = await Promise.all([
+      this.readCatalog(),
+      readJson<string[]>(catalogOrderPath).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return [];
+        throw error;
+      })
+    ]);
+    return applyCatalogOrder(items, order);
   }
 
   private readCatalog() {

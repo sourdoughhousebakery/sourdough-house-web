@@ -69,6 +69,24 @@ describe("LocalAdminDataSource", () => {
     expect((await dataSource.catalog.list()).map((item) => item.id)).toEqual(["country"]);
   });
 
+  it("persists menu order independently from homepage order", async () => {
+    const storage = new MemoryStorage();
+    const options = {
+      defaultCatalogItems: catalogItems,
+      defaultContent: getDefaultAdminContent(),
+      storage
+    };
+    const dataSource = new LocalAdminDataSource(options);
+    const rye = await dataSource.catalog.create({ name: "Rye", isFeatured: true });
+    await dataSource.catalog.reorder([rye.id, "country"]);
+
+    const reopened = new LocalAdminDataSource(options);
+    expect((await reopened.catalog.listPublic()).map((item) => item.id)).toEqual([rye.id, "country"]);
+    expect((await reopened.catalog.listFeatured()).map((item) => item.id)).toEqual(["country", rye.id]);
+    await expect(reopened.catalog.reorder([rye.id])).rejects.toThrow("The catalog changed");
+    expect((await reopened.catalog.list()).map((item) => item.id)).toEqual([rye.id, "country"]);
+  });
+
   it("persists catalog changes using the legacy-compatible local key", async () => {
     const storage = new MemoryStorage();
     const dataSource = new LocalAdminDataSource({

@@ -48,7 +48,7 @@ export function MenuTabs({ hotplateItems, hotplateSource, catalogItems, hotplate
               A standing look at breads and sweets Sourdough House is known for. Availability changes by drop.
             </p>
           </div>
-          <CatalogGrid items={catalogItems} />
+          <CatalogGrid items={catalogItems} showCategoryFilter />
         </div>
       </div>
     );
@@ -104,7 +104,7 @@ export function MenuTabs({ hotplateItems, hotplateSource, catalogItems, hotplate
               See what’s currently available
             </button>
           </div>
-          <CatalogGrid items={catalogItems} />
+          <CatalogGrid items={catalogItems} showCategoryFilter />
           <div className="mt-6 flex justify-center"><DropAlertsLink href={alertsUrl} /></div>
         </div>
       )}

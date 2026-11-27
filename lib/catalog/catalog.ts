@@ -48,6 +48,25 @@ export function deleteCatalogItem(items: BakeCatalogItem[], id: string): BakeCat
   return items.filter((item) => item.id !== id);
 }
 
+export function applyCatalogOrder(items: BakeCatalogItem[], ids: string[]): BakeCatalogItem[] {
+  const remaining = new Map(items.map((item) => [item.id, item]));
+  const ordered: BakeCatalogItem[] = [];
+  for (const id of ids) {
+    const item = remaining.get(id);
+    if (!item) continue;
+    ordered.push(item);
+    remaining.delete(id);
+  }
+  return [...ordered, ...remaining.values()];
+}
+
+export function validateCatalogOrder(items: BakeCatalogItem[], ids: string[]) {
+  const knownIds = new Set(items.map((item) => item.id));
+  if (ids.length !== knownIds.size || new Set(ids).size !== ids.length || ids.some((id) => !knownIds.has(id))) {
+    throw new Error("The catalog changed. Refresh the page before saving the order.");
+  }
+}
+
 export function hydrateCatalogItems(
   defaultItems: BakeCatalogItem[],
   persistedItems: PublicCatalogItem[]

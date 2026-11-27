@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, Eye, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, GripVertical, ImageIcon, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { AdminToastInput } from "@/components/admin-toast";
 import type { AdminDataSource } from "@/lib/admin-data/types";
 import type { BakeCatalogItem } from "@/lib/catalog/types";
@@ -17,6 +17,36 @@ type AdminCatalogEditorProps = {
   onNotify?: (toast: AdminToastInput) => void;
 };
 
+type CatalogSort = "catalog" | "name-asc" | "name-desc" | "category" | "visibility";
+
+const catalogSortOptions: Record<CatalogSort, string> = {
+  catalog: "Catalog order",
+  "name-asc": "Name (A–Z)",
+  "name-desc": "Name (Z–A)",
+  category: "Category (A–Z)",
+  visibility: "Visibility (visible first)"
+};
+
+const catalogCollator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+function sortCatalog(items: BakeCatalogItem[], sort: CatalogSort) {
+  if (sort === "catalog") return items;
+
+  return [...items].sort((first, second) => {
+    const byName = catalogCollator.compare(first.name, second.name);
+    switch (sort) {
+      case "name-asc":
+        return byName;
+      case "name-desc":
+        return -byName;
+      case "category":
+        return catalogCollator.compare(first.category, second.category) || byName;
+      case "visibility":
+        return Number(second.isActive) - Number(first.isActive) || byName;
+    }
+  });
+}
+
 export function AdminCatalogEditor({
   dataSource,
   defaultItems,
@@ -25,14 +55,110 @@ export function AdminCatalogEditor({
   onNotify
 }: AdminCatalogEditorProps) {
   const [items, setItems] = useState<BakeCatalogItem[]>(defaultItems);
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(() => defaultItems[0]?.id ?? null);
+  const [selectedItem, setSelectedItem] = useState<BakeCatalogItem | null>(null);
+  const [pageSize, setPageSize] = useState(10);
+  const [sort, setSort] = useState<CatalogSort>("catalog");
+  const [requestedPage, setRequestedPage] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [orderDraft, setOrderDraft] = useState<BakeCatalogItem[]>([]);
+  const [orderError, setOrderError] = useState("");
+  const draggedItem = useRef<number | null>(null);
+  const [dropTarget, setDropTarget] = useState<number | null>(null);
+  const orderRef = useRef<HTMLDialogElement>(null);
+  const editorRef = useRef<HTMLDialogElement>(null);
+  const previewRef = useRef<HTMLDialogElement>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const [newCategory, setNewCategory] = useState("");
   const [categoryToDelete, setCategoryToDelete] = useState("");
   const [status, setStatus] = useState("Ready");
+  const [draftPhoto, setDraftPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const [previewItem, setPreviewItem] = useState<BakeCatalogItem | null>(null);
 
-  const selectedItem = items.find((item) => item.id === selectedItemId) ?? items[0] ?? null;
+  const isAdding = selectedItem?.id === "";
+  const imageSrc = draftPhoto?.url ?? selectedItem?.image.trim() ?? "";
+  const canPreviewImage = Boolean(
+    imageSrc && imageSrc !== failedImage &&
+    (draftPhoto || imageSrc.startsWith("/") || /^https?:\/\//i.test(imageSrc) || isDataImageSrc(imageSrc))
+  );
+
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+  const page = Math.min(requestedPage, pageCount);
+  const offset = (page - 1) * pageSize;
+  const pageItems = sortCatalog(items, sort).slice(offset, offset + pageSize);
+
+  function openOrderEditor() {
+    setOrderDraft(items);
+    setOrderError("");
+    orderRef.current?.showModal();
+  }
+
+  function moveItem(from: number, to: number) {
+    setOrderDraft((current) => {
+      const next = [...current];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  }
+
+  function clearDrag() {
+    draggedItem.current = null;
+    setDropTarget(null);
+  }
+
+  function getDropTarget(event: DragEvent<HTMLLIElement>, index: number) {
+    const row = event.currentTarget.getBoundingClientRect();
+    return event.clientY < row.top + row.height / 2 ? index : index + 1;
+  }
+
+  function dropItem(event: DragEvent<HTMLLIElement>, index: number) {
+    const from = draggedItem.current;
+    if (from === null) return;
+
+    event.preventDefault();
+    const target = getDropTarget(event, index);
+    const to = target > from ? target - 1 : target;
+    if (from !== to) moveItem(from, to);
+    clearDrag();
+  }
+
+  async function saveOrder() {
+    setBusy(true);
+    setOrderError("");
+    try {
+      const updated = await dataSource.catalog.reorder(orderDraft.map((item) => item.id));
+      setItems(updated);
+      setSort("catalog");
+      setRequestedPage(1);
+      setStatus("Order saved");
+      orderRef.current?.close();
+      onNotify?.({ tone: "success", title: "What We Bake order saved" });
+    } catch (error) {
+      setOrderError(getErrorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openEditor(item: BakeCatalogItem) {
+    setSelectedItem(item);
+    setFailedImage(null);
+    setStatus("Ready");
+    editorRef.current?.showModal();
+  }
+
+  function closeEditor() {
+    editorRef.current?.close();
+    setSelectedItem(null);
+    setDraftPhoto(null);
+    setPreviewItem(null);
+  }
+
+  function cancelEditor() {
+    closeEditor();
+    setStatus("Ready");
+  }
 
   useEffect(() => {
     let isCurrent = true;
@@ -42,7 +168,6 @@ export function AdminCatalogEditor({
       if (!isCurrent) return;
       setItems(loadedItems);
       setCategories(loadedCategories);
-      setSelectedItemId((current) => current ?? loadedItems[0]?.id ?? null);
     }
 
     loadCatalog().catch(() => {
@@ -57,36 +182,69 @@ export function AdminCatalogEditor({
     };
   }, [dataSource, onNotify]);
 
+  useEffect(() => {
+    return () => {
+      if (draftPhoto) URL.revokeObjectURL(draftPhoto.url);
+    };
+  }, [draftPhoto]);
+
   function changeItem(id: string, patch: Partial<BakeCatalogItem>) {
-    setItems((current) => updateCatalogItem(current, id, patch));
+    setSelectedItem((current) => current?.id === id ? { ...current, ...patch } : current);
     setStatus("Unsaved changes");
   }
 
   async function saveItem(item: BakeCatalogItem) {
+    const name = item.name.trim();
+    if (isAdding && !name) {
+      setStatus("Enter an item name before saving.");
+      return;
+    }
+
+    setBusy(true);
     setStatus("Saving...");
     try {
-      const updated = await dataSource.catalog.update(item.id, item);
-      setItems((current) => updateCatalogItem(current, item.id, updated));
+      if (isAdding) {
+        const { image: originalImage, ...fields } = item;
+        let image = originalImage.trim();
+        if (draftPhoto) {
+          image = (await dataSource.assets.upload(draftPhoto.file)).url;
+          setSelectedItem({ ...item, image });
+          setDraftPhoto(null);
+        }
+        const created = await dataSource.catalog.create({ ...fields, name, ...(image && { image }) });
+        const nextItems = [...items, created];
+        const createdIndex = sortCatalog(nextItems, sort).findIndex((entry) => entry.id === created.id);
+        setItems(nextItems);
+        setRequestedPage(Math.floor(createdIndex / pageSize) + 1);
+        onNotify?.({ tone: "success", title: "Item added", message: `${created.name} was added to the catalog.` });
+      } else {
+        const updated = await dataSource.catalog.update(item.id, item);
+        setItems((current) => updateCatalogItem(current, item.id, updated));
+        onNotify?.({ tone: "success", title: "Item saved", message: `${updated.name} is updated.` });
+      }
       setStatus("Saved");
-      onNotify?.({ tone: "success", title: "Item saved", message: `${updated.name} is updated.` });
+      closeEditor();
     } catch (error) {
       setStatus("Could not save item");
       onNotify?.({ tone: "error", title: "Item was not saved", message: getErrorMessage(error) });
+    } finally {
+      setBusy(false);
     }
   }
 
-  async function addItem() {
-    setStatus("Saving...");
-    try {
-      const created = await dataSource.catalog.create(categories[0] ? { category: categories[0] } : undefined);
-      setItems((current) => [...current, created]);
-      setSelectedItemId(created.id);
-      setStatus("Saved");
-      onNotify?.({ tone: "success", title: "Item added", message: `${created.name} is ready to edit.` });
-    } catch (error) {
-      setStatus("Could not add item");
-      onNotify?.({ tone: "error", title: "Item was not added", message: getErrorMessage(error) });
-    }
+  function addItem() {
+    openEditor({
+      id: "",
+      name: "",
+      description: "",
+      category: categories[0] ?? "Bakery",
+      image: "",
+      price: "",
+      isActive: true,
+      isFeatured: false,
+      isTypicallyAvailable: false,
+      showPrice: false
+    });
   }
 
   async function addCategory() {
@@ -128,24 +286,26 @@ export function AdminCatalogEditor({
   }
 
   async function removeItem(id: string) {
+    setBusy(true);
     const itemName = items.find((item) => item.id === id)?.name ?? "Item";
     setStatus("Saving...");
     try {
       await dataSource.catalog.delete(id);
-      setItems((current) => {
-        const nextItems = current.filter((item) => item.id !== id);
-        if (selectedItemId === id) setSelectedItemId(nextItems[0]?.id ?? null);
-        return nextItems;
-      });
+      setItems((current) => current.filter((item) => item.id !== id));
+      setRequestedPage(Math.min(page, Math.max(1, Math.ceil((items.length - 1) / pageSize))));
+      if (selectedItem?.id === id) closeEditor();
       setStatus("Saved");
       onNotify?.({ tone: "success", title: "Item deleted", message: `${itemName} was removed from the catalog.` });
     } catch (error) {
       setStatus("Could not delete item");
       onNotify?.({ tone: "error", title: "Item was not deleted", message: getErrorMessage(error) });
+    } finally {
+      setBusy(false);
     }
   }
 
   async function uploadImage(file: File, itemId: string) {
+    setBusy(true);
     setStatus("Saving image...");
     try {
       const asset = await dataSource.assets.upload(file);
@@ -155,6 +315,8 @@ export function AdminCatalogEditor({
     } catch (error) {
       setStatus("Could not upload image");
       onNotify?.({ tone: "error", title: "Image was not uploaded", message: getErrorMessage(error) });
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -163,15 +325,23 @@ export function AdminCatalogEditor({
       <div className="rounded-[2rem] border border-rust/15 bg-white p-5 shadow-soft">
         <h2 className="font-serif text-3xl text-espresso">{title}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-espresso/68">{description}</p>
-        <p className="mt-3 text-sm font-bold text-espresso/60">Edit fields locally, then use Save item to publish changes through the admin data API.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={addItem}
+            disabled={busy}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 text-sm font-black text-espresso"
           >
             <Plus aria-hidden size={17} />
             Add item
+          </button>
+          <button
+            type="button"
+            onClick={openOrderEditor}
+            disabled={busy || items.length < 2}
+            className="min-h-11 rounded-full border border-espresso/15 px-5 text-sm font-black text-espresso disabled:opacity-45"
+          >
+            Reorder What We Bake
           </button>
           <p className="self-center text-sm font-bold text-sage">{status}</p>
         </div>
@@ -231,9 +401,24 @@ export function AdminCatalogEditor({
           </div>
 
           <div className="overflow-hidden rounded-[1.5rem] border border-espresso/10 bg-white shadow-soft">
-            <div className="border-b border-espresso/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-espresso/10 p-4">
               <h3 className="font-serif text-2xl text-espresso">All items</h3>
-              <p className="mt-1 text-sm font-semibold text-espresso/60">Pick one item to edit. The selected row opens in the form.</p>
+              <label className="flex items-center gap-2 text-sm font-semibold text-espresso">
+                Sort by
+                <select
+                  value={sort}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setSort(event.target.value as CatalogSort);
+                    setRequestedPage(1);
+                  }}
+                  className="rounded-lg border border-espresso/15 bg-white px-2 py-2"
+                >
+                  {Object.entries(catalogSortOptions).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </label>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-left">
@@ -248,8 +433,11 @@ export function AdminCatalogEditor({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-espresso/8 text-sm">
-                  {items.map((item) => (
-                    <tr key={item.id} className={selectedItem?.id === item.id ? "bg-gold/12" : "bg-white"}>
+                  {pageItems.length === 0 && (
+                    <tr><td colSpan={6} className="px-4 py-6 text-espresso/60">No catalog items yet.</td></tr>
+                  )}
+                  {pageItems.map((item) => (
+                    <tr key={item.id} className="bg-white">
                       <td className="px-4 py-3">
                         <div className="font-black text-espresso">{item.name}</div>
                         <div className="mt-1 max-w-xs truncate text-xs font-semibold text-espresso/55">{item.note || item.description}</div>
@@ -266,7 +454,8 @@ export function AdminCatalogEditor({
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => setSelectedItemId(item.id)}
+                            onClick={() => openEditor(item)}
+                            disabled={busy}
                             className="inline-flex size-10 items-center justify-center rounded-full border border-espresso/15 bg-white text-espresso hover:border-rust/30 hover:text-rust"
                             aria-label={`Edit ${item.name}`}
                             title={`Edit ${item.name}`}
@@ -276,6 +465,7 @@ export function AdminCatalogEditor({
                           <button
                             type="button"
                             onClick={() => removeItem(item.id)}
+                            disabled={busy}
                             className="inline-flex size-10 items-center justify-center rounded-full border border-rust/20 bg-rust/8 text-rust hover:bg-rust/12"
                             aria-label={`Delete ${item.name}`}
                             title={`Delete ${item.name}`}
@@ -289,34 +479,120 @@ export function AdminCatalogEditor({
                 </tbody>
               </table>
             </div>
+            <nav aria-label="Catalog pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-espresso/10 p-4 text-sm font-semibold text-espresso">
+              <label className="flex items-center gap-2">
+                Items per page
+                <select
+                  value={pageSize}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setPageSize(Number(event.target.value));
+                    setRequestedPage(1);
+                  }}
+                  className="rounded-lg border border-espresso/15 bg-white px-2 py-2"
+                >
+                  {[10, 20, 40, 80].map((size) => <option key={size} value={size}>{size}</option>)}
+                </select>
+              </label>
+              <span role="status">{items.length ? `${offset + 1}–${offset + pageItems.length} of ${items.length}` : "0 items"}</span>
+              <div className="flex items-center gap-2">
+                <button type="button" disabled={busy || page === 1} onClick={() => setRequestedPage(page - 1)} className="min-h-10 rounded-full border border-espresso/15 px-3 disabled:opacity-45">Previous</button>
+                <span>Page {page} of {pageCount}</span>
+                <button type="button" disabled={busy || page === pageCount} onClick={() => setRequestedPage(page + 1)} className="min-h-10 rounded-full border border-espresso/15 px-3 disabled:opacity-45">Next</button>
+              </div>
+            </nav>
           </div>
         </div>
+      </div>
 
-        {selectedItem ? (
-          <article className="grid gap-5 rounded-[1.5rem] border border-espresso/10 bg-white p-4 shadow-soft">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.12em] text-rust">Editing</p>
-              <h3 className="mt-1 font-serif text-3xl text-espresso">{selectedItem.name}</h3>
-            </div>
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1rem] bg-gold/10">
-              <Image
-                src={selectedItem.image}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                unoptimized={isDataImageSrc(selectedItem.image)}
-                className="object-cover"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setPreviewItem(selectedItem)}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-espresso/15 bg-white px-4 text-sm font-black text-espresso"
-            >
-              <Eye aria-hidden size={16} />
-              Preview image
-            </button>
+      <dialog
+        ref={orderRef}
+        onClose={clearDrag}
+        aria-labelledby="catalog-order-title"
+        onCancel={(event) => { if (busy) event.preventDefault(); }}
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-[1.5rem] bg-white text-espresso shadow-lift backdrop:bg-espresso/65"
+      >
+        <fieldset disabled={busy} className="min-w-0">
+          <div className="sticky top-0 z-10 border-b border-espresso/10 bg-white px-5 py-4">
+            <h3 id="catalog-order-title" className="font-serif text-2xl">Reorder What We Bake</h3>
+            <p className="mt-1 text-sm text-espresso/70">Drag the handles or use the arrows to move items. Only visible items appear on the menu.</p>
+          </div>
+          <ol
+            className="divide-y divide-espresso/10 px-5"
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget(null);
+            }}
+          >
+            {orderDraft.map((item, index) => (
+              <li
+                key={item.id}
+                onDragOver={(event) => {
+                  if (draggedItem.current === null) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  setDropTarget(getDropTarget(event, index));
+                }}
+                onDrop={(event) => dropItem(event, index)}
+                className="relative flex items-center gap-2 py-2 sm:gap-3"
+              >
+                {(dropTarget === index || (dropTarget === orderDraft.length && index === orderDraft.length - 1)) && (
+                  <span aria-hidden className={`pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-rust ${dropTarget === index ? "top-0" : "bottom-0"}`} />
+                )}
+                <span
+                  draggable={!busy}
+                  title={`Drag ${item.name}`}
+                  onDragStart={(event) => {
+                    draggedItem.current = index;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", item.name);
+                    const row = event.currentTarget.closest("li");
+                    if (row) event.dataTransfer.setDragImage(row, 16, row.offsetHeight / 2);
+                  }}
+                  onDragEnd={clearDrag}
+                  className="grid size-9 shrink-0 cursor-grab select-none place-items-center rounded-lg text-espresso/65 hover:bg-cream active:cursor-grabbing"
+                >
+                  <GripVertical aria-hidden size={20} />
+                </span>
+                <span className="w-7 shrink-0 text-right text-sm tabular-nums text-espresso/60">{index + 1}.</span>
+                <span className="min-w-0 flex-1 break-words text-sm font-semibold">
+                  {item.name}
+                  {!item.isActive && <span className="block text-xs font-normal text-espresso/65">Hidden</span>}
+                </span>
+                <button type="button" aria-label={`Move ${item.name} up`} aria-disabled={index === 0} onClick={() => { if (index > 0) moveItem(index, index - 1); }} className="grid size-10 shrink-0 place-items-center rounded-full border border-espresso/15 aria-disabled:opacity-40">
+                  <ArrowUp aria-hidden size={17} />
+                </button>
+                <button type="button" aria-label={`Move ${item.name} down`} aria-disabled={index === orderDraft.length - 1} onClick={() => { if (index < orderDraft.length - 1) moveItem(index, index + 1); }} className="grid size-10 shrink-0 place-items-center rounded-full border border-espresso/15 aria-disabled:opacity-40">
+                  <ArrowDown aria-hidden size={17} />
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-espresso/10 bg-white px-5 py-3">
+            {orderError && <p role="alert" className="w-full text-sm font-semibold text-rust">{orderError}</p>}
+            <button type="button" onClick={() => orderRef.current?.close()} className="min-h-11 rounded-full border border-espresso/15 px-5 text-sm font-black">Cancel</button>
+            <button type="button" onClick={saveOrder} className="min-h-11 rounded-full bg-gold px-5 text-sm font-black disabled:opacity-50">{busy ? "Saving…" : "Save order"}</button>
+          </div>
+        </fieldset>
+      </dialog>
 
+      <dialog
+        ref={editorRef}
+        aria-labelledby="catalog-editor-title"
+        onCancel={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          if (!busy) cancelEditor();
+        }}
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-[1.5rem] bg-white text-espresso shadow-lift backdrop:bg-espresso/65"
+      >
+        {selectedItem && (
+          <fieldset disabled={busy} className="grid min-w-0 gap-5 p-5">
+            <div className="sticky top-0 z-10 -mx-5 -mt-5 flex items-center justify-between gap-3 border-b border-espresso/10 bg-white px-5 py-3">
+              <h3 id="catalog-editor-title" className="font-serif text-3xl text-espresso">{isAdding ? "Add catalog item" : "Edit catalog item"}</h3>
+              <button type="button" onClick={cancelEditor} aria-label="Close editor" className="grid size-10 shrink-0 place-items-center rounded-full border border-espresso/15">
+                <X aria-hidden size={20} />
+              </button>
+            </div>
             <TextInput label="Name" value={selectedItem.name} onChange={(value) => changeItem(selectedItem.id, { name: value })} />
             <label className="grid gap-1 text-xs font-black uppercase tracking-[0.12em] text-rust">
               Category
@@ -336,115 +612,149 @@ export function AdminCatalogEditor({
               <TextInput label="Price" value={selectedItem.price} onChange={(value) => changeItem(selectedItem.id, { price: value })} />
               <TextInput label="Note" value={selectedItem.note ?? ""} onChange={(value) => changeItem(selectedItem.id, { note: value })} />
             </div>
-            <div className="flex flex-wrap gap-3">
-              <TextInput label="Image URL" value={selectedItem.image} onChange={(value) => changeItem(selectedItem.id, { image: value })} />
-              <label className="grid gap-2 text-xs font-black uppercase tracking-[0.12em] text-rust">
-                Upload image
-                <span className="text-sm font-semibold normal-case leading-6 tracking-normal text-espresso/60">
-                  Use a hosted image URL above, or upload a local image for this browser preview.
-                </span>
-                <span className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-espresso/15 bg-white px-4 text-sm font-black normal-case tracking-normal text-espresso hover:border-rust/30 hover:text-rust">
-                  <Upload aria-hidden size={16} />
-                  Choose image file
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.currentTarget.value = "";
-                      if (!file) return;
-                      uploadImage(file, selectedItem.id);
-                    }}
-                  />
-                </span>
-              </label>
-            </div>
             <TextArea label="Description" value={selectedItem.description} onChange={(value) => changeItem(selectedItem.id, { description: value })} />
 
-            <div className="grid gap-3">
-              {[
-                ["isActive", "Show item"],
-                ["showPrice", "Show price"],
-                ["isTypicallyAvailable", "Usually available"],
-                ["isFeatured", "Feature on home"]
-              ].map(([key, label]) => (
-                <ToggleButton
-                  key={key}
-                  label={label}
-                  pressed={Boolean(selectedItem[key as keyof BakeCatalogItem])}
-                  onChange={(pressed) => changeItem(selectedItem.id, { [key]: pressed })}
-                />
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <section aria-labelledby="catalog-image-title">
+              <h4 id="catalog-image-title" className="mb-2 text-base font-black text-espresso">Item photo</h4>
+              <div className="grid min-w-0 gap-3 rounded-xl border border-espresso/10 p-3">
+                <div className="flex items-center gap-4">
+                  <div className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg bg-cream text-espresso/55">
+                    {canPreviewImage ? (
+                      <button
+                        type="button"
+                        aria-label="Enlarge item photo"
+                        onClick={() => {
+                          setPreviewItem({ ...selectedItem, image: imageSrc });
+                          previewRef.current?.showModal();
+                        }}
+                        className="group absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rust"
+                      >
+                        <Image src={imageSrc} alt="" fill unoptimized className="object-cover" onError={() => setFailedImage(imageSrc)} />
+                        <span className="absolute right-1 bottom-1 rounded-full bg-espresso/80 p-1.5 text-white">
+                          <Eye aria-hidden size={14} />
+                        </span>
+                      </button>
+                    ) : (
+                      <ImageIcon aria-hidden size={24} />
+                    )}
+                  </div>
+                  <div className="grid justify-items-start gap-2">
+                    {!canPreviewImage && (
+                      <p className="text-sm text-espresso/70">{imageSrc ? "Photo preview unavailable" : "No photo yet"}</p>
+                    )}
+                    <label className="relative inline-flex">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        aria-label="Upload photo"
+                        className="peer sr-only"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          event.currentTarget.value = "";
+                          if (!file) return;
+                          if (isAdding) {
+                            setDraftPhoto({ file, url: URL.createObjectURL(file) });
+                            setFailedImage(null);
+                            setStatus("Unsaved changes");
+                          } else {
+                            uploadImage(file, selectedItem.id);
+                          }
+                        }}
+                      />
+                      <span className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-espresso/15 bg-white px-3 text-sm font-black text-espresso hover:border-rust/30 peer-focus-visible:ring-2 peer-focus-visible:ring-rust peer-disabled:cursor-wait">
+                        <Upload aria-hidden size={16} />
+                        Upload photo
+                      </span>
+                    </label>
+                  </div>
+                </div>
+                <details className="min-w-0 border-t border-espresso/10 pt-2">
+                  <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-rust">Use an image URL</summary>
+                  <div className="mt-2">
+                    <TextInput label="Image URL" value={isDataImageSrc(selectedItem.image) ? "" : selectedItem.image} onChange={(value) => {
+                      setDraftPhoto(null);
+                      changeItem(selectedItem.id, { image: value });
+                    }} />
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <section aria-labelledby="catalog-visibility-title">
+              <h4 id="catalog-visibility-title" className="mb-2 text-base font-black text-espresso">Visibility and availability</h4>
+              <div className="divide-y divide-espresso/10 rounded-xl border border-espresso/10">
+                {([
+                  ["isActive", "Show on menu", "Customers can see this item in What We Bake."],
+                  ["showPrice", "Show price", "Display the entered price on the menu."],
+                  ["isTypicallyAvailable", "Usually available", "Mark this as a regular bake."],
+                  ["isFeatured", "Feature on homepage", "Make this item eligible for the homepage selection."]
+                ] as const).map(([key, label, description]) => (
+                  <CatalogSwitch
+                    key={key}
+                    label={label}
+                    description={description}
+                    checked={selectedItem[key]}
+                    onChange={(checked) => changeItem(selectedItem.id, { [key]: checked })}
+                  />
+                ))}
+              </div>
+            </section>
+            <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center justify-end gap-3 border-t border-espresso/10 bg-white px-5 py-3">
+              <p role="status" className="mr-auto text-sm font-semibold text-espresso/70">{status}</p>
+              <button
+                type="button"
+                onClick={cancelEditor}
+                className="min-h-11 rounded-full border border-espresso/15 px-5 text-sm font-black"
+              >
+                Cancel
+              </button>
               <button
                 type="button"
                 onClick={() => saveItem(selectedItem)}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-gold px-6 text-sm font-black text-espresso shadow-soft transition active:translate-y-px"
+                className="min-h-11 rounded-full bg-gold px-6 text-sm font-black text-espresso disabled:opacity-50"
               >
                 Save item
               </button>
-              <button
-                type="button"
-                onClick={() => removeItem(selectedItem.id)}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-rust/20 bg-rust/8 px-5 text-sm font-black text-rust transition hover:bg-rust/12 active:translate-y-px"
-              >
-                <Trash2 aria-hidden size={16} />
-                Delete item
-              </button>
             </div>
-          </article>
-        ) : (
-          <div className="rounded-[1.5rem] border border-espresso/10 bg-white p-5 text-sm font-semibold text-espresso/60 shadow-soft">
-            Add an item or select one from the table to edit it.
-          </div>
+          </fieldset>
         )}
-      </div>
-      {previewItem ? (
-        <div
-          className="fixed inset-0 z-[100] grid place-items-center bg-espresso/70 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={previewRef}
           aria-labelledby="image-preview-title"
-          onClick={() => setPreviewItem(null)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setPreviewItem(null);
-          }}
+          onClose={() => setPreviewItem(null)}
+          className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_2rem)] max-w-5xl overflow-auto rounded-[2rem] bg-cream shadow-lift backdrop:bg-espresso/70"
         >
-          <div
-            className="max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-[2rem] bg-cream shadow-lift"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-4 border-b border-espresso/10 p-4 md:p-5">
-              <div>
-                <h2 id="image-preview-title" className="font-serif text-2xl text-espresso md:text-3xl">
-                  {previewItem.name}
-                </h2>
-                <p className="mt-1 break-all text-xs font-semibold text-espresso/55">{previewItem.image}</p>
+          {previewItem && (
+            <>
+              <div className="flex items-center justify-between gap-4 border-b border-espresso/10 p-4 md:p-5">
+                <div>
+                  <h2 id="image-preview-title" className="font-serif text-2xl text-espresso md:text-3xl">
+                    {previewItem.name}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => previewRef.current?.close()}
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-espresso shadow-soft"
+                  aria-label="Close image preview"
+                >
+                  <X aria-hidden size={20} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewItem(null)}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-espresso shadow-soft"
-                aria-label="Close image preview"
-              >
-                <X aria-hidden size={20} />
-              </button>
-            </div>
-            <div className="relative h-[72vh] bg-espresso/8">
-              <Image
-                src={previewItem.image}
-                alt={`${previewItem.name} full preview`}
-                fill
-                sizes="min(100vw, 1024px)"
-                unoptimized={isDataImageSrc(previewItem.image)}
-                className="object-contain"
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
+              <div className="relative h-[72vh] bg-espresso/8">
+                <Image
+                  src={previewItem.image}
+                  alt={`${previewItem.name} full preview`}
+                  fill
+                  sizes="min(100vw, 1024px)"
+                  unoptimized
+                  className="object-contain"
+                />
+              </div>
+            </>
+          )}
+        </dialog>
+      </dialog>
     </div>
   );
 }
@@ -453,35 +763,36 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Try again or refresh the page.";
 }
 
-function ToggleButton({
+function CatalogSwitch({
   label,
-  pressed,
+  description,
+  checked,
   onChange
 }: {
   label: string;
-  pressed: boolean;
-  onChange: (pressed: boolean) => void;
+  description: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={() => onChange(!pressed)}
-      className={`inline-flex min-h-11 w-fit items-center justify-between gap-3 rounded-full border px-4 text-sm font-black transition active:translate-y-px ${
-        pressed
-          ? "border-espresso bg-espresso text-cream shadow-soft"
-          : "border-espresso/15 bg-white text-espresso/68 hover:border-rust/30 hover:text-rust"
-      }`}
-    >
-      <span>{label}</span>
-      <span
-        className={`inline-flex size-6 items-center justify-center rounded-full ${
-          pressed ? "bg-gold text-espresso" : "border border-espresso/18 bg-cream text-transparent"
-        }`}
-      >
-        <Check aria-hidden size={14} />
+    <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3">
+      <span>
+        <span className="block text-sm font-black text-espresso">{label}</span>
+        <span className="block text-xs leading-5 text-espresso/70">{description}</span>
       </span>
-    </button>
+      <span className="relative shrink-0">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label={label}
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          className="peer sr-only"
+        />
+        <span aria-hidden className="block h-6 w-11 rounded-full border border-espresso/25 bg-cream peer-checked:bg-espresso peer-focus-visible:ring-2 peer-focus-visible:ring-rust peer-focus-visible:ring-offset-2" />
+        <span aria-hidden className="absolute top-1 left-1 size-4 rounded-full bg-espresso/55 transition-transform peer-checked:translate-x-5 peer-checked:bg-gold" />
+      </span>
+    </label>
   );
 }
 

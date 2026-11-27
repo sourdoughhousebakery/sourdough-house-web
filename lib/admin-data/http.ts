@@ -52,7 +52,8 @@ export class HttpAdminDataSource implements AdminDataSource {
     get: (id) => api<BakeCatalogItem | null>(`/api/admin/catalog/${id}`),
     create: (input = {}) => api<BakeCatalogItem>("/api/admin/catalog", { method: "POST", body: JSON.stringify(input) }),
     update: (id, patch) => api<BakeCatalogItem>(`/api/admin/catalog/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
-    delete: (id) => api<void>(`/api/admin/catalog/${id}`, { method: "DELETE" })
+    delete: (id) => api<void>(`/api/admin/catalog/${id}`, { method: "DELETE" }),
+    reorder: (ids) => api<BakeCatalogItem[]>("/api/admin/catalog", { method: "PATCH", body: JSON.stringify(ids) })
   };
 
   readonly categories: CategoryRepository = {

@@ -13,6 +13,8 @@ import {
   type PersistedAdminContent
 } from "@/lib/admin-content/content";
 import {
+  applyCatalogOrder,
+  validateCatalogOrder,
   createCatalogItem,
   deleteCatalogItem,
   getFeaturedCatalogItems,
@@ -25,6 +27,7 @@ import type { AdminDataSource, AssetRepository, CatalogRepository, CategoryRepos
 
 export const localCatalogStorageKey = "sourdough-house-bake-catalog";
 export const localCategoryStorageKey = "sourdough-house-bake-categories";
+const localCatalogOrderKey = "sourdough-house-bake-catalog-order";
 export const localCatalogChangeEvent = "sourdough-house-catalog-change";
 
 const starterCategories = ["Bread", "Sweets", "Breakfast", "Specials", "Custom", "Bakery"];
@@ -127,10 +130,10 @@ export class LocalAdminDataSource implements AdminDataSource {
     this.catalog = {
       list: async () => this.readCatalog(),
       listPublic: async () => getPublicCatalogItems(this.readCatalog()),
-      listFeatured: async (limit = 3) => getFeaturedCatalogItems(this.readCatalog(), limit),
+      listFeatured: async (limit = 3) => getFeaturedCatalogItems(this.readUnorderedCatalog(), limit),
       get: async (id) => this.readCatalog().find((item) => item.id === id) ?? null,
       create: async (input = {}) => {
-        const items = this.readCatalog();
+        const items = this.readUnorderedCatalog();
         const nextItems = createCatalogItem(items);
         const created = nextItems.at(-1);
         if (!created) throw new Error("Unable to create catalog item.");
@@ -140,15 +143,22 @@ export class LocalAdminDataSource implements AdminDataSource {
         return updatedCreated;
       },
       update: async (id, patch) => {
-        const items = this.readCatalog();
+        const items = this.readUnorderedCatalog();
         const updatedItems = updateCatalogItem(items, id, patch);
         const updated = updatedItems.find((item) => item.id === id);
         if (!updated) throw new Error(`Catalog item ${id} was not found.`);
         this.writeCatalog(updatedItems);
         return updated;
       },
+      reorder: async (ids) => {
+        const items = this.readUnorderedCatalog();
+        validateCatalogOrder(items, ids);
+        this.storage.setItem(localCatalogOrderKey, JSON.stringify(ids));
+        emitBrowserEvent(localCatalogChangeEvent);
+        return applyCatalogOrder(items, ids);
+      },
       delete: async (id) => {
-        this.writeCatalog(deleteCatalogItem(this.readCatalog(), id));
+        this.writeCatalog(deleteCatalogItem(this.readUnorderedCatalog(), id));
       }
     };
 
@@ -249,9 +259,15 @@ export class LocalAdminDataSource implements AdminDataSource {
     };
   }
 
-  private readCatalog() {
+  private readUnorderedCatalog() {
     const persistedItems = readJson<PublicCatalogItem[]>(this.storage, localCatalogStorageKey);
     return Array.isArray(persistedItems) ? hydrateCatalogItems(this.defaultCatalogItems, persistedItems) : this.defaultCatalogItems;
+  }
+
+  private readCatalog() {
+    const items = this.readUnorderedCatalog();
+    const order = readJson<string[]>(this.storage, localCatalogOrderKey);
+    return Array.isArray(order) ? applyCatalogOrder(items, order) : items;
   }
 
   private writeCatalog(items: BakeCatalogItem[]) {

@@ -155,7 +155,7 @@ export class SupabaseAdminDataSource implements AdminDataSource {
     this.catalog = {
       list: async () => this.listCatalog(),
       listPublic: async () => getPublicCatalogItems(await this.listCatalog()),
-      listFeatured: async (limit = 3) => getFeaturedCatalogItems(await this.listCatalog(), limit),
+      listFeatured: async (limit = 3) => getFeaturedCatalogItems(await this.listCatalog(false), limit),
       get: async (id) => {
         const row = assertOk(
           await this.client.from("catalog_items").select("*").eq("id", id).maybeSingle<CatalogRow>()
@@ -176,6 +176,10 @@ export class SupabaseAdminDataSource implements AdminDataSource {
           await this.client.from("catalog_items").update(catalogItemToRow(patch)).eq("id", id).select("*").single<CatalogRow>()
         );
         return catalogItemFromRow(assertRow(row, `Catalog item ${id} was not found.`));
+      },
+      reorder: async (ids) => {
+        const rows = assertOk(await this.client.rpc("reorder_catalog_items", { ordered_ids: ids })) as CatalogRow[];
+        return rows.map(catalogItemFromRow);
       },
       delete: async (id) => {
         assertOk(await this.client.from("catalog_items").delete().eq("id", id));
@@ -264,9 +268,11 @@ export class SupabaseAdminDataSource implements AdminDataSource {
     return { url: publicUrl.publicUrl };
   }
 
-  private async listCatalog() {
+  private async listCatalog(useMenuOrder = true) {
+    const query = this.client.from("catalog_items").select("*");
+    if (useMenuOrder) query.order("menu_order", { ascending: true });
     const rows = assertOk(
-      await this.client.from("catalog_items").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true })
+      await query.order("sort_order", { ascending: true }).order("name", { ascending: true }).order("id", { ascending: true })
     ) as CatalogRow[];
     return rows.map(catalogItemFromRow);
   }

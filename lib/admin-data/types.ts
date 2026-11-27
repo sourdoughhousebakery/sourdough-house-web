@@ -18,6 +18,7 @@ export interface CatalogRepository {
   create(input?: Partial<BakeCatalogItem>): Promise<BakeCatalogItem>;
   update(id: string, patch: Partial<BakeCatalogItem>): Promise<BakeCatalogItem>;
   delete(id: string): Promise<void>;
+  reorder(ids: string[]): Promise<BakeCatalogItem[]>;
 }
 
 export interface CategoryRepository {
