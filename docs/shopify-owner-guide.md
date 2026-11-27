@@ -2,6 +2,8 @@
 
 Private operating guide. Prepared September 10, 2026. Menu wording may change; current order screens and provider instructions take precedence. No customer messages, orders, refunds or account changes were made while preparing this guide.
 
+Updated October 11, 2026: merchandise ships to the USA only. At the owner's request, Printful now automatically confirms imported orders. Settings were saved and verified after reload; the order queue was empty beforehand. See [current launch review](shopify-launch-readiness-2026-10-11.md). The September printable PDF predates these changes.
+
 ## Your merchandise shop Owner's everyday guide
 
 Sourdough House Bakery | Private handoff guide | September 10, 2026
@@ -12,7 +14,7 @@ Sourdough House Bakery | Private handoff guide | September 10, 2026
 
 1. Check shopsupport@sourdoughhousebakery.com for customers and admin@sourdoughhousebakery.com for Printful alerts. Follow up on open issues.
 2. Open Shopify > Orders. Review new orders, payment warnings and orders still waiting to ship.
-3. Open Printful > Orders. Review imported drafts before approving production. Also check payment failures, holds and late orders.
+3. Open Printful > Orders. Check automatic imports, payment failures, holds and late orders. Normal synced orders now proceed automatically; exceptions may still need attention or confirmation.
 4. Check any customer promises due today. Give an update even if the supplier is still investigating.
 5. Record what happened and the next follow-up date in the Shopify order notes. Check urgent cancellation and address requests promptly.
 
@@ -28,7 +30,7 @@ Starting routine: check morning and late afternoon during the first week. Allow 
 
 Shopify: [Open this store](https://admin.shopify.com/store/ku4tbz-mj) | Printful: [Open dashboard](https://www.printful.com/dashboard)
 
-> Before opening to the public: payment setup, production approval settings and a complete test order still need finishing. This guide is not proof the store is ready to accept orders.
+> November 4 live review: Shopify uses Sourdough House Bakery LLC (Multi-member LLC), sender authentication is complete, and Payments accepts payments/receives payouts with test mode off. All 31 products now have standard Shopify categories. The Texas sales-tax permit was reviewed and Texas collection is now saved and verified in Shopify; filing/remittance arrangements still need confirming. Printful remains on the temporary manual-approval hold, with an empty order queue. Finish the controlled checkout/shipping/tax test before restoring automatic processing and launching. See the [current launch review](shopify-launch-readiness-2026-11-04.md).
 
 Find help fast: order flow p.2; customer emails p.3; stuck orders p.4; changes/refunds p.5; delivery/defects p.6; reply examples p.7; outside help p.8; owner handoff p.9.
 
@@ -38,7 +40,7 @@ The order and the money take different paths
 
 1. The customer chooses a product, size and color, then checks out in Shopify. They do not need a Printful account.
 2. Shopify records the order and payment. Confirmation is sent using the enabled notification settings and the contact details provided.
-3. The paid order reaches Printful under the import settings chosen at handoff. Production may require your approval, or start automatically.
+3. The paid order reaches Printful under the import settings. Automatic confirmation is selected, so normal synced orders can proceed into paid production without your review once billing is ready. End-to-end behavior still needs testing.
 4. Printful charges the bakery for making and shipping the item, then produces it. Typical production is 2-5 business days; delivery time comes after that.
 5. Printful ships and passes tracking back to Shopify. Enabled shipping notifications update the customer. Mixed orders can arrive in separate parcels.
 6. You check exceptions and answer questions. Customers can use their order-status link or account, but can still email you for help.
@@ -284,12 +286,12 @@ Owner: checks orders and support email, funds Printful, handles customer decisio
 
 ### Record the production procedure - not yet verified
 
-> Printful import: automatic drafts enabled; complete order test pending
-> Printful confirmation: OWNER APPROVAL saved and reload verified
-> Owner's exact action on each new order: _______________________
+> Printful import: automatic import of synced orders enabled; simulated checkout completed November 4, 2026; live production handoff not exercised
+> Printful confirmation: AUTOMATIC restored and reload verified November 4, 2026 after simulated-test cleanup
+> Owner's routine: monitor imported orders, billing/production exceptions and support messages
 > Tested by: __________________ Date: _______________________
 
-Automatic processing reduces routine clicks but can start production before a cancellation or fraud review. Manual approval requires someone to check the queue reliably. Manual confirmation is now saved. Orders should import as drafts; verify the full workflow with a controlled test before launch.
+Automatic processing can start production before a cancellation or fraud review. The owner's October 11 instruction supersedes the initial manual-approval decision. Unsynced or problematic orders can still require attention. Plan a controlled test with explicit protection against unintended paid production; do not submit a test order assuming it will remain a draft.
 
 Help: [Import settings](https://help.printful.com/hc/en-us/articles/6148086204316-How-do-I-manage-order-processing-and-fulfillment-in-Shopify)
 
@@ -301,7 +303,7 @@ Help: [Import settings](https://help.printful.com/hc/en-us/articles/614808620431
 - Review a cancellation and refund screen; perform the planned test only after confirming production will not create an unintended charge.
 - Find Shopify and Printful support, then explain which one handles a missing payout versus a damaged mug.
 
-Still pending from the September 10 setup record: plan/payment onboarding, Printful billing and draft-import testing, final domain, final contact review and end-to-end order testing. Product pricing, US/Canada selling region, help/policies and sender address were configured; actual notification delivery and fulfillment still need a complete test.
+Current pending work is recorded in the [November 4 launch review](shopify-launch-readiness-2026-11-04.md). LLC assignment, email authentication and standard product categorization are complete. Texas sales-tax collection is now configured and verified from the received permit; filing/remittance arrangements still need confirming. Two products still have Printful stock warnings. Texas checkout shipping/tax, customer/owner/cancellation notification delivery and a simulated order are verified; the test order is canceled, payment test mode is off and Printful automatic approval is restored. Live production handoff remains untested; monitor the first real order. The bakery-site Shop link is published; the shop remains private until the owner deliberately removes the password. See launch-owner-checklist-2026-11-04.md for the remaining owner steps.
 
 Handoff date: __________ Owner: __________ Backup cover: __________
 Custom website maintainer/contact: __________________________________

@@ -1,5 +1,7 @@
 # Sourdough House Bakery
 
+Current merchandise launch status: [November 4 launch review](docs/shopify-launch-readiness-2026-11-04.md). LLC assignment, sender authentication, all 31 product categories and Texas sales-tax collection are complete. Filing/remittance arrangements still need confirming; Printful has no submitted resale certificate, so supplier exemption setup remains open. The shop remains private. The [November 4 safe checkout test](docs/shopify-shipping-order-test-2026-11-04.md) completed without paid production; payment test mode is off and Printful automatic approval is restored. See the [owner launch checklist](docs/launch-owner-checklist-2026-11-04.md). Earlier reviews: [October 25](docs/shopify-launch-readiness-2026-10-25.md) and [October 11](docs/shopify-launch-readiness-2026-10-11.md).
+
 
 For this store's Printful merchandise, start with [sourdough-house-printful](/Users/mattbruce/.codex/skills/sourdough-house-printful/SKILL.md), which supplies store context and calls the store-neutral platform skills. Generic skills do not load store-specific companions.
 
