@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { heroContent } from "@/content/site-content";
 import { BETWEEN_DROPS_CTA, type BakeDropStatus } from "@/lib/hotplate/bake-status";
 import { BakeScheduleStatus } from "./bake-schedule-status";
 import { BrandLogoLockup } from "./brand-logo-lockup";
@@ -48,26 +49,15 @@ export function Hero({ bakeStatus, hotplateUrl }: HeroProps) {
             </ButtonLink>
           </div>
         </div>
-        <div className="relative min-h-[280px] lg:min-h-[520px]">
+        <div className="relative aspect-[4/3] w-full self-center">
           <Image
-            src="/catalog/real/bread-classic-original.webp"
-            alt="Classic original sourdough loaf from Sourdough House Bakery"
+            src={heroContent.image.src}
+            alt={heroContent.image.alt}
             fill
             priority
             sizes="(min-width: 1024px) 46vw, 100vw"
-            className="object-cover"
+            className="object-cover object-top"
           />
-          <div className="absolute inset-x-4 bottom-4 hidden overflow-hidden rounded-2xl border border-white/40 shadow-lift sm:block sm:w-[46%]">
-            <div className="relative aspect-[4/3]">
-              <Image
-                src="/catalog/real/orange-cinnamon-rolls-4-pack.webp"
-                alt="Orange cinnamon rolls from Sourdough House Bakery"
-                fill
-                sizes="240px"
-                className="object-cover"
-              />
-            </div>
-          </div>
         </div>
       </div>
     </section>

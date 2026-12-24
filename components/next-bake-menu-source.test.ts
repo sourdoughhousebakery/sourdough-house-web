@@ -14,6 +14,9 @@ describe("between-drops pre-order gating", () => {
     expect(menu).toContain("Pre-Order");
     expect(menu).toContain("BETWEEN_DROPS_CTA");
     expect(menu).toContain("BAKE_DROP_LIST_HREF");
+    expect(menu).toContain("Pre-orders aren&apos;t open yet");
+    expect(menu).not.toContain("Orders open on drop days");
+    expect(menu).toContain("showLiveDot={isDropLive}");
   });
 
   it("uses Get Notified About Next Bake for between-drops CTAs", () => {

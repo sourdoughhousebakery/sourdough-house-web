@@ -35,17 +35,17 @@ export function SiteHeader({ hotplateUrl, ordersOpen }: SiteHeaderProps) {
       <nav aria-label="Primary navigation" className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link
           href="/"
-          className="font-serif text-[1.25rem] leading-none text-espresso sm:text-[1.375rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust"
+          className="whitespace-nowrap font-serif text-[1.25rem] leading-none text-espresso sm:text-[1.375rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust"
           onClick={() => setIsOpen(false)}
         >
           {siteConfig.name}
         </Link>
 
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="hidden items-center gap-5 lg:flex xl:gap-7">
           {navItems.map((item) => {
             const external = item.href.startsWith("http");
             const current = !external && pathname === item.href;
-            const className = `text-sm font-semibold transition hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust ${
+            const className = `whitespace-nowrap text-sm font-semibold transition hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rust ${
               current ? "text-copper" : "text-espresso"
             }`;
 
@@ -65,15 +65,15 @@ export function SiteHeader({ hotplateUrl, ordersOpen }: SiteHeaderProps) {
           })}
         </div>
 
-        <div className="hidden md:block">
-          <ButtonLink href={ctaHref} external={ctaExternal} className="min-h-10 px-4">
+        <div className="hidden lg:block">
+          <ButtonLink href={ctaHref} external={ctaExternal} className="min-h-10 whitespace-nowrap px-4">
             {ctaLabel}
           </ButtonLink>
         </div>
 
         <button
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-full border border-border-warm bg-cream-soft text-espresso md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-full border border-border-warm bg-cream-soft text-espresso lg:hidden"
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
           ref={menuButton}
@@ -85,7 +85,7 @@ export function SiteHeader({ hotplateUrl, ordersOpen }: SiteHeaderProps) {
       </nav>
 
       {isOpen ? (
-        <div id="mobile-menu" className="mx-auto grid max-w-6xl gap-2 border-t border-border-warm px-5 py-3 md:hidden">
+        <div id="mobile-menu" className="mx-auto grid max-w-6xl gap-2 border-t border-border-warm px-5 py-3 lg:hidden">
           {navItems.map((item) => {
             const external = item.href.startsWith("http");
             const className = "rounded-2xl px-4 py-3 text-sm font-semibold text-espresso hover:bg-cream-soft";

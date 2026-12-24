@@ -81,12 +81,12 @@ export function NextBakeMenu({
       <div className="mb-8">
         <h1 className="font-serif text-5xl leading-none text-espresso md:text-6xl">Next Bake Menu</h1>
         <div className="mt-3">
-          <BakeScheduleStatus status={bakeStatus} fallback={bakeStatus.menuLine} />
+          <BakeScheduleStatus status={bakeStatus} fallback={bakeStatus.menuLine} showLiveDot={isDropLive} />
         </div>
         {!isDropLive ? (
           <p className="mt-4 rounded-[16px] border border-border-warm bg-cream-soft px-4 py-3 text-sm leading-6 text-ink-muted">
-            Orders open on drop days —{" "}
-            <Link href={BAKE_DROP_LIST_HREF} className="font-semibold text-copper underline underline-offset-4">
+            Pre-orders aren&apos;t open yet —{" "}
+            <Link href={BAKE_DROP_LIST_HREF} className="whitespace-nowrap font-semibold text-copper underline underline-offset-4">
               {BETWEEN_DROPS_CTA}
             </Link>
             .

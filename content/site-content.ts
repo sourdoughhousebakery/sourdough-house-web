@@ -84,8 +84,8 @@ export const heroContent = {
   secondaryCtaLabel: "See Next Bake's Menu",
   highlights: ["72-hour flavor, bi-weekly drops", "Saturday porch pickup"],
   image: {
-    src: "/catalog/real/bread-classic-original.webp",
-    alt: "Classic original sourdough loaf from Sourdough House Bakery"
+    src: "/images/hero-loaf-sign-clean.jpg",
+    alt: "Jalapeño cheddar sourdough loaf beside the Sourdough House Bakery wooden sign"
   },
   imageBadge: "Fresh this bake",
   imageNote: "Starter-fed, hand-shaped, baked to share"

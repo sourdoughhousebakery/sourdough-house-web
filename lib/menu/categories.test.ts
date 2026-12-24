@@ -12,7 +12,7 @@ describe("menu category mapping", () => {
     for (const item of items) {
       expect(MENU_TABS).toContain(item.menuCategory);
     }
-    expect(items).toHaveLength(25);
+    expect(items).toHaveLength(27);
     expect(items.filter((item) => item.menuCategory === "Sweet Rolls").map((item) => item.name)).toEqual([
       "Classic Cinnamon Rolls",
       "Orange Cinnamon Rolls",
@@ -21,7 +21,9 @@ describe("menu category mapping", () => {
     ]);
     expect(items.filter((item) => item.menuCategory === "Breads")).toHaveLength(6);
     expect(items.filter((item) => item.menuCategory === "Scones")).toHaveLength(6);
-    expect(items.filter((item) => item.menuCategory === "Cookies & Brownies")).toHaveLength(4);
+    expect(items.filter((item) => item.menuCategory === "Cookies & Brownies")).toHaveLength(6);
+    expect(items.find((item) => item.name === "Cosmic Brownie")?.menuCategory).toBe("Cookies & Brownies");
+    expect(items.find((item) => item.name === "Birthday Cake Cookies")?.menuCategory).toBe("Cookies & Brownies");
     expect(items.filter((item) => item.menuCategory === "Flights")).toHaveLength(5);
     expect(items.find((item) => item.name === "Sourdough Bread Flight")?.menuCategory).toBe("Flights");
     expect(items.find((item) => item.name === "Sourdough Cookie Box: 2 Dozen Mixed Box")?.menuCategory).toBe("Flights");

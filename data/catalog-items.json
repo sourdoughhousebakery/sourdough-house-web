@@ -28,28 +28,28 @@
   {
     "id": "cinnamon-pecan-rolls",
     "name": "Cinnamon Pecan Rolls",
-    "price": "$18",
-    "description": "Cinnamon rolls finished with toasted pecans. 4-pack",
+    "price": "$8–$18",
+    "description": "Cinnamon rolls finished with toasted pecans. 2-pack $8 · 4-pack $18",
     "category": "Sweet Rolls",
     "image": "/catalog/real/cinnamon-pecan-rolls-4-pack.webp",
     "isActive": true,
     "isFeatured": false,
     "isTypicallyAvailable": false,
     "showPrice": true,
-    "note": "4-pack"
+    "note": "2-pack $8 · 4-pack $18"
   },
   {
     "id": "blueberry-lemon-sweet-rolls",
     "name": "Blueberry Lemon Sweet Rolls",
-    "price": "$8",
-    "description": "Sweet rolls with blueberry and lemon. 2-pack",
+    "price": "$8–$18",
+    "description": "Sweet rolls with blueberry and lemon. 2-pack $8 · 4-pack $18",
     "category": "Sweet Rolls",
     "image": "/catalog/real/blueberry-lemon-sweet-rolls-2-pack.webp",
     "isActive": true,
     "isFeatured": false,
     "isTypicallyAvailable": false,
     "showPrice": true,
-    "note": "2-pack"
+    "note": "2-pack $8 · 4-pack $18"
   },
   {
     "id": "classic-original-sourdough",
@@ -251,6 +251,31 @@
     "isTypicallyAvailable": false,
     "showPrice": true,
     "note": "2-pack"
+  },
+  {
+    "id": "cosmic-brownie",
+    "name": "Cosmic Brownie",
+    "price": "$4",
+    "description": "Ultra-fudgy chocolate brownie covered in decadent chocolate ganache and finished with rainbow candy-coated chocolates.",
+    "category": "Cookies",
+    "image": "/catalog/real/cosmic-brownie.webp",
+    "isActive": true,
+    "isFeatured": false,
+    "isTypicallyAvailable": false,
+    "showPrice": true
+  },
+  {
+    "id": "birthday-cake-cookies",
+    "name": "Birthday Cake Cookies",
+    "price": "$5",
+    "description": "Soft vanilla cookies made with rich brown butter for extra depth, finished with colorful sprinkles for a fun, festive bite.",
+    "category": "Cookies",
+    "image": "/catalog/real/cookies-birthday-cake.webp",
+    "isActive": true,
+    "isFeatured": false,
+    "isTypicallyAvailable": false,
+    "showPrice": true,
+    "note": "6 cookies: $5"
   },
   {
     "id": "sourdough-bread-flight",
