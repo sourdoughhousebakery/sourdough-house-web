@@ -1,51 +1,70 @@
-import { ArrowRight, Clock, MapPin, Sparkles } from "lucide-react";
-import type { EditableHero } from "@/lib/admin-content/content";
+import Image from "next/image";
+import type { BakeDropStatus } from "@/lib/hotplate/bake-status";
 import { BrandLogoLockup } from "./brand-logo-lockup";
 import { ButtonLink } from "./button-link";
 
 type HeroProps = {
-  content: EditableHero;
+  bakeStatus: BakeDropStatus;
+  hotplateUrl: string;
 };
 
-export function Hero({ content }: HeroProps) {
-  return (
-    <section className="relative overflow-hidden px-5 pb-10 pt-28 md:pb-14 md:pt-36">
-      <div className="mx-auto grid max-w-6xl items-center gap-6 md:gap-14 md:grid-cols-[0.78fr_1fr]">
-        <div className="flex justify-center">
-          <BrandLogoLockup orientation="vertical" width="clamp(180px, 25vw, 360px)" color="#5a4639" />
-        </div>
+const statusDot = {
+  open: "bg-sage-deep",
+  "closing-soon": "bg-rust",
+  closed: "bg-gold"
+} as const;
 
-        <div className="mx-auto max-w-3xl text-center md:mx-0 md:text-left">
-          <p className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-white/70 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-rust shadow-soft">
-            <Sparkles aria-hidden size={15} />
-            {content.eyebrow}
-          </p>
-          <h1 className="mt-5 text-balance font-serif text-[clamp(2.6rem,5.8vw,5.5rem)] leading-[0.98] text-espresso">
-            {content.title}
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-espresso/75 md:mx-0 md:text-lg md:leading-8">
-            {content.description}
-          </p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row md:justify-start">
-            {content.primaryCtaLabel && content.primaryCtaUrl ? (
-              <ButtonLink href={content.primaryCtaUrl} external={content.primaryCtaUrl.startsWith("http")}>
-                {content.primaryCtaLabel} <ArrowRight aria-hidden className="ml-2" size={18} />
-              </ButtonLink>
-            ) : null}
-            {content.secondaryCtaLabel && content.secondaryCtaUrl ? (
-              <ButtonLink href={content.secondaryCtaUrl} external={content.secondaryCtaUrl.startsWith("http")} variant="secondary">
-                {content.secondaryCtaLabel}
-              </ButtonLink>
-            ) : null}
+export function Hero({ bakeStatus, hotplateUrl }: HeroProps) {
+  const ordersOpen = bakeStatus.ordersOpen;
+
+  return (
+    <section className="px-5 pb-8 pt-8 md:pb-10 md:pt-10">
+      <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[1.5rem] border border-border-warm bg-cream-soft shadow-card lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="flex flex-col justify-center px-6 py-8 md:px-10 md:py-12">
+          <div className="mb-6 flex justify-center lg:justify-start">
+            <BrandLogoLockup width="clamp(240px, 28vw, 340px)" tone="copper" />
           </div>
-          <div className="mx-auto mt-6 grid max-w-xl gap-2 text-xs font-semibold text-espresso/75 md:text-sm sm:grid-cols-2 md:mx-0">
-            <div className="flex items-center justify-center gap-2 md:justify-start">
-              <Clock aria-hidden size={18} className="text-rust" />
-              {content.firstHighlight}
-            </div>
-            <div className="flex items-center justify-center gap-2 md:justify-start">
-              <MapPin aria-hidden size={18} className="text-rust" />
-              {content.secondHighlight}
+          <p className="flex items-start gap-2 text-sm leading-6 text-ink-muted">
+            <span className={`mt-2 size-2.5 shrink-0 rounded-full ${statusDot[bakeStatus.kind]}`} aria-hidden />
+            <span>{bakeStatus.heroLine}</span>
+          </p>
+          <h1 className="mt-4 max-w-xl text-balance font-serif text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] text-espresso">
+            Small-Batch Sourdough, Baked for Saturday Morning.
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-ink-muted md:text-lg">
+            Small-batch loaves, flights, and sweet rolls baked fresh from our Double Oak home kitchen.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            {ordersOpen ? (
+              <ButtonLink href={hotplateUrl} external>
+                Pre-Order Next Bake
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="#bake-drop-signup">Join the Bake Drop List</ButtonLink>
+            )}
+            <ButtonLink href="/menu" variant="secondary">
+              {ordersOpen ? "See Next Bake's Menu" : "See Typical Menu"}
+            </ButtonLink>
+          </div>
+        </div>
+        <div className="relative min-h-[280px] lg:min-h-[520px]">
+          <Image
+            src="/catalog/ai-previews/cinnamon-pecan-bread.jpg"
+            alt="Small-batch sourdough loaf from Sourdough House Bakery"
+            fill
+            priority
+            sizes="(min-width: 1024px) 46vw, 100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-x-4 bottom-4 hidden overflow-hidden rounded-2xl border border-white/40 shadow-lift sm:block sm:w-[46%]">
+            <div className="relative aspect-[4/3]">
+              <Image
+                src="/catalog/ai-previews/orange-cinnamon-rolls.jpg"
+                alt="Sweet rolls from Sourdough House Bakery"
+                fill
+                sizes="240px"
+                className="object-cover"
+              />
             </div>
           </div>
         </div>

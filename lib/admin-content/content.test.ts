@@ -19,8 +19,8 @@ describe("getDefaultAdminContent", () => {
       isActive: false
     });
     expect(content.hero).toMatchObject({
-      title: "Bread baked with love and patience.",
-      imageBadge: "Fresh this week",
+      title: "Small-Batch Sourdough, Baked for Saturday Morning.",
+      imageBadge: "Fresh this bake",
       imageNote: "Starter-fed, hand-shaped, baked to share"
     });
     expect(content.contact.email).toBe("hello@sourdoughhouse.com");

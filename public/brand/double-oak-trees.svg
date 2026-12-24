@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" width="64" height="48" role="img" aria-label="Double Oak two-trees emblem">
+  <!-- Ground line -->
+  <path d="M8 43.5 Q32 41.5 56 43.5" fill="none" stroke="#39271B" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+  <!-- Left oak canopy (slightly taller) -->
+  <g fill="#647F4F">
+    <circle cx="21" cy="18" r="10.5"/>
+    <circle cx="13.5" cy="22.5" r="7.5"/>
+    <circle cx="28" cy="22" r="7.5"/>
+    <circle cx="21" cy="11.5" r="7"/>
+  </g>
+  <!-- Right oak canopy (slightly smaller, paired) -->
+  <g fill="#577143">
+    <circle cx="43.5" cy="20.5" r="9.5"/>
+    <circle cx="36.5" cy="24" r="6.8"/>
+    <circle cx="50" cy="24" r="6.8"/>
+    <circle cx="43.5" cy="14.5" r="6.3"/>
+  </g>
+  <!-- Left oak trunk & branches -->
+  <path d="M21 43 L21 24 M21 31 L16 25.5 M21 29.5 L25.5 25" fill="none" stroke="#39271B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right oak trunk & branches -->
+  <path d="M43.5 43 L43.5 26 M43.5 32.5 L39 27.5 M43.5 31 L47.5 27" fill="none" stroke="#39271B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

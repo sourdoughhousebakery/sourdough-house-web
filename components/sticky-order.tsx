@@ -19,7 +19,7 @@ export function StickyOrder({ hotplateUrl }: StickyOrderProps) {
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-40 border-t border-gold/20 bg-cream/92 px-4 py-3 shadow-[0_-14px_40px_rgba(54,36,25,0.12)] backdrop-blur-xl transition-transform duration-300 md:hidden ${
+      className={`fixed bottom-0 left-0 right-0 z-40 border-t border-border-warm bg-cream/95 px-4 py-3 shadow-[0_-14px_40px_rgba(54,36,25,0.12)] backdrop-blur-xl transition-transform duration-300 md:hidden ${
         visible ? "translate-y-0" : "translate-y-full"
       }`}
       inert={!visible}
@@ -30,10 +30,10 @@ export function StickyOrder({ hotplateUrl }: StickyOrderProps) {
         href={hotplateUrl}
         target="_blank"
         rel="noreferrer"
-        className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-full bg-espresso px-5 py-3 text-sm font-black text-cream"
+        className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-full bg-rust px-5 py-3 text-sm font-black text-white"
       >
         <ShoppingBag aria-hidden size={18} />
-        Order on Hotplate
+        Pre-Order Next Bake
       </a>
     </div>
   );

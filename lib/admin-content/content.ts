@@ -67,7 +67,7 @@ export function getDefaultAdminContent(): EditableAdminContent {
       primaryCtaLabel: heroContent.primaryCtaLabel,
       primaryCtaUrl: getHotplateUrl(),
       secondaryCtaLabel: heroContent.secondaryCtaLabel,
-      secondaryCtaUrl: "/story",
+      secondaryCtaUrl: "/menu",
       firstHighlight: heroContent.highlights[0],
       secondHighlight: heroContent.highlights[1],
       imageSrc: heroContent.image.src,

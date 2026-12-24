@@ -3,6 +3,7 @@ import { fallbackMenuItems } from "@/content/site-content";
 import { getHotplateUrl, siteConfig } from "@/lib/site";
 import type { HotplateEvent, HotplateMenuItem, MenuResult } from "./types";
 import { parseAvailableInventory } from "./inventory";
+import { formatBakeDropStatus } from "./bake-status";
 import { parseHotplateSchedule, summarizeHotplateSchedule } from "./schedule";
 
 const HOTPLATE_API_BASE = "https://bets.hotplate.com/trpc";
@@ -177,10 +178,13 @@ export function resolveHotplateOrderUrl(menu: MenuResult, storefrontUrl: string)
 export async function getDisplayMenu(limit?: number) {
   const menu = await getHotplateMenu();
 
+  const liveSchedule = menu.source === "live" ? menu.event?.schedule ?? null : null;
+
   return {
     ...menu,
     orderUrl: resolveHotplateOrderUrl(menu, getHotplateUrl()),
-    schedule: summarizeHotplateSchedule(menu.source === "live" ? menu.event?.schedule : null),
+    schedule: summarizeHotplateSchedule(liveSchedule),
+    bakeStatus: formatBakeDropStatus(liveSchedule, { live: menu.source === "live" }),
     displayItems: resolveDisplayMenuItems(menu, limit)
   };
 }

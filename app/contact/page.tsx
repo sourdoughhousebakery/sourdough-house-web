@@ -23,7 +23,7 @@ export default async function ContactPage() {
   const contactCards = [
     {
       title: "Order drops",
-      description: "Use Hotplate for the current weekly menu, checkout, and pickup details.",
+      description: "Use Hotplate for the next bake menu, checkout, and pickup details.",
       href: getHotplateUrl(),
       label: "Open Hotplate"
     },

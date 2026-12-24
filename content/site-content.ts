@@ -3,9 +3,8 @@ import type { FallbackMenuItem, ProcessStep, Testimonial } from "@/lib/hotplate/
 
 export const navItems = [
   { href: "/menu", label: "Menu" },
-  { href: "/story", label: "Story" },
-  { href: "/order", label: "Order" },
-  { href: "https://shop.sourdoughhousebakery.com/", label: "Shop" },
+  { href: "/story", label: "Our Story" },
+  { href: "https://shop.sourdoughhousebakery.com/", label: "Merch" },
   { href: "/contact", label: "Contact" }
 ];
 
@@ -13,13 +12,13 @@ export const pageIntros = {
   menu: {
     fallbackEyebrow: "Bakery menu",
     liveEyebrow: "Live menu",
-    title: "What we bake for you.",
+    title: "Next Bake Menu",
     fallbackDescription: "Browse the regular bakery catalog, then check Hotplate when a fresh drop opens."
   },
   story: {
     eyebrow: "Our story",
-    title: "Born from a starter, raised with love.",
-    description: "Small-batch baking with patient fermentation, honest ingredients, and a weekly rhythm customers can count on."
+    title: "Born from a starter, raised with care.",
+    description: "Small-batch baking with patient fermentation, honest ingredients, and a bi-weekly rhythm customers can count on."
   },
   order: {
     eyebrow: "Order online",
@@ -45,8 +44,8 @@ export const homeContent = {
   featuredMenu: {
     fallbackEyebrow: "What we bake",
     liveEyebrow: "Fresh from Hotplate",
-    title: "This week's table.",
-    ctaLabel: "View full menu"
+    title: "From the next bake.",
+    ctaLabel: "See Next Bake's Menu"
   }
 };
 
@@ -77,17 +76,17 @@ export const homeNextStepsContent = {
 } as const;
 
 export const heroContent = {
-  eyebrow: "Small batch · Slow fermented",
-  title: "Bread baked with love and patience.",
-  description: "Handcrafted sourdough breads, cookies, muffins, rolls, and seasonal treats released in fresh local drops.",
-  primaryCtaLabel: "Order on Hotplate",
-  secondaryCtaLabel: "Meet the bakery",
-  highlights: ["72-hour flavor, weekly drops", "Easy local pickup"],
+  eyebrow: "Small-batch · Slow fermented",
+  title: "Small-Batch Sourdough, Baked for Saturday Morning.",
+  description: "Small-batch loaves, flights, and sweet rolls baked fresh from our Double Oak home kitchen.",
+  primaryCtaLabel: "Pre-Order Next Bake",
+  secondaryCtaLabel: "See Next Bake's Menu",
+  highlights: ["72-hour flavor, bi-weekly drops", "Saturday porch pickup"],
   image: {
-    src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1400&q=85",
-    alt: "Fresh artisan sourdough loaf on a bakery table"
+    src: "/catalog/ai-previews/cinnamon-pecan-bread.jpg",
+    alt: "Small-batch sourdough loaf from Sourdough House Bakery"
   },
-  imageBadge: "Fresh this week",
+  imageBadge: "Fresh this bake",
   imageNote: "Starter-fed, hand-shaped, baked to share"
 };
 
@@ -295,7 +294,7 @@ export const orderPanelContent = {
   eyebrow: "Order online",
   title: "Fresh bread, easy pickup.",
   description:
-    "Hotplate keeps the weekly menu current, handles payment, and makes it easy to get notified when the next bake opens.",
+    "Hotplate keeps the next bake menu current, handles payment, and makes it easy to get notified when the next bake opens.",
   ctaLabel: "Open Hotplate",
   steps: [
     { title: "Watch the drop", description: "Hotplate shows what is available this week.", icon: "Bell" },

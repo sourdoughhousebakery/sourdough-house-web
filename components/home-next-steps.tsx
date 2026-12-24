@@ -16,7 +16,7 @@ export function HomeNextSteps() {
               <h2 className="mt-3 max-w-xl text-balance font-serif text-4xl leading-tight md:text-5xl">{homeNextStepsContent.title}</h2>
             </div>
             <ButtonLink href={getHotplateUrl()} external className="self-start shrink-0 md:self-auto">
-              Order on Hotplate <ArrowUpRight aria-hidden size={17} className="ml-2" />
+              Pre-Order Next Bake <ArrowUpRight aria-hidden size={17} className="ml-2" />
             </ButtonLink>
           </div>
           <p className="mt-5 max-w-2xl text-base leading-7 text-cream/80">{homeNextStepsContent.description}</p>

@@ -32,7 +32,7 @@ export default function StoryPage() {
                 {paragraph}
               </p>
             ))}
-            <p className="font-hand text-3xl font-bold text-rust">The Sourdough House Family</p>
+            <p className="font-hand text-3xl font-bold text-copper">The Sourdough House Bakery Family</p>
           </div>
         </div>
       </section>

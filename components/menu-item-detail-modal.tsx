@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { isDataImageSrc } from "@/lib/images";
+import { shouldUnoptimizeImage } from "@/lib/images";
 import { ButtonLink } from "./button-link";
 
 export type MenuItemDetail = {
@@ -92,7 +92,7 @@ export function MenuItemDetailModal({ item, onClose }: MenuItemDetailModalProps)
             alt={item.imageAlt}
             fill
             sizes="(min-width: 768px) 40vw, 100vw"
-            unoptimized={isDataImageSrc(item.image)}
+            unoptimized={shouldUnoptimizeImage(item.image)}
             className="object-cover object-center"
           />
         </div>
@@ -116,7 +116,7 @@ export function MenuItemDetailModal({ item, onClose }: MenuItemDetailModalProps)
           {item.note ? <p className="text-xs font-black uppercase tracking-[0.12em] text-rust">{item.note}</p> : null}
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-espresso/10 pt-5">
-            <span className="font-hand text-3xl font-bold text-rust">{item.priceLabel}</span>
+            <span className="text-2xl font-bold tabular-nums text-espresso">{item.priceLabel}</span>
             {item.actionHref && item.actionLabel ? (
               <ButtonLink href={item.actionHref} external={item.actionExternal} variant="secondary" className="min-h-10 px-4">
                 {item.actionLabel}

@@ -82,6 +82,8 @@ Run `supabase/schema.sql` in the Supabase SQL editor, then create a public stora
 
 For an existing database, apply the [What We Bake ordering migration](supabase/migrations/20261127183000_catalog_menu_order.sql) before deploying the catalog ordering controls. It adds a separate storefront order and preserves the current display order until an admin saves a new one.
 
+Apply the [Bake Drop List migration](supabase/migrations/20261224180000_bake_drop_subscribers.sql) before relying on Supabase for homepage email signups. Until that table exists, the signup API falls back cleanly so the preview still works.
+
 Seed the current local JSON data into Supabase:
 
 ```bash

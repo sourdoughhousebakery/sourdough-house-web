@@ -29,24 +29,26 @@ const caveat = Caveat({
   display: "swap"
 });
 
+const ogImage = "/catalog/ai-previews/cinnamon-pecan-bread.jpg";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} | Small-batch sourdough bakery`,
+    default: "Sourdough House Bakery — Double Oak, TX",
     template: `%s | ${siteConfig.shortName}`
   },
   description: siteConfig.description,
   openGraph: {
-    title: siteConfig.name,
+    title: "Sourdough House Bakery — Double Oak, TX",
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     images: [
       {
-        url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85",
+        url: ogImage,
         width: 1200,
-        height: 630,
-        alt: "Fresh artisan sourdough loaf"
+        height: 1200,
+        alt: "Small-batch sourdough loaf from Sourdough House Bakery"
       }
     ],
     locale: "en_US",
@@ -54,8 +56,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description
+    title: "Sourdough House Bakery — Double Oak, TX",
+    description: siteConfig.description,
+    images: [ogImage]
   },
   icons: {
     icon: "/favicon.svg",

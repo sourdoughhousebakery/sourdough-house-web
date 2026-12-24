@@ -44,7 +44,7 @@ export default async function OrderPage() {
             rel="noreferrer"
             className="mt-7 inline-flex min-h-12 items-center rounded-full bg-espresso px-6 text-sm font-black text-cream transition hover:-translate-y-0.5"
           >
-            {menu.source === "live" ? "Shop this drop on Hotplate" : "Visit Sourdough House on Hotplate"}
+            {menu.source === "live" ? "Shop this drop on Hotplate" : "Visit Sourdough House Bakery on Hotplate"}
           </a>
         </div>
       </section>

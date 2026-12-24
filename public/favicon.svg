@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sourdough House Bakery">
-  <rect width="64" height="64" rx="18" fill="#fff7ea"/>
-  <path d="M12 38c0-13 8-23 20-23s20 10 20 23c0 8-8 13-20 13s-20-5-20-13Z" fill="#e6a33a"/>
-  <path d="M18 38c3-8 8-14 14-18M31 50c-2-12 0-22 7-30M46 38c-4-8-9-13-14-18" fill="none" stroke="#39271b" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#FFF7EA"/>
+  <g fill="#8F4F28">
+    <!-- Head & body -->
+    <circle cx="32" cy="19" r="3.4"/>
+    <ellipse cx="32" cy="27" rx="2.6" ry="5.5"/>
+    <path d="M30.5 32 L33.5 32 L32.6 50 Q32 52.5 31.4 50 Z"/>
+    <!-- Upper wings -->
+    <path d="M30 24 C21 17 10 15 8 20 C6.5 24 17 27 29.5 26.5 Z" opacity="0.92"/>
+    <path d="M34 24 C43 17 54 15 56 20 C57.5 24 47 27 34.5 26.5 Z" opacity="0.92"/>
+    <!-- Lower wings -->
+    <path d="M30 28 C22 27 12 29 11 33.5 C10 37.5 20 36 30 31 Z" opacity="0.82"/>
+    <path d="M34 28 C42 27 52 29 53 33.5 C54 37.5 44 36 34 31 Z" opacity="0.82"/>
+  </g>
 </svg>

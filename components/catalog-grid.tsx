@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import type { PublicCatalogItem } from "@/lib/catalog/types";
-import { isDataImageSrc } from "@/lib/images";
+import { shouldUnoptimizeImage } from "@/lib/images";
 import { MenuItemDetailModal, type MenuItemDetail } from "./menu-item-detail-modal";
 
 type CatalogGridProps = {
@@ -96,7 +96,7 @@ export function CatalogGrid({ items, showCategoryFilter = false }: CatalogGridPr
                   alt={imageAlt}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                  unoptimized={isDataImageSrc(item.image)}
+                  unoptimized={shouldUnoptimizeImage(item.image)}
                   className="object-cover transition duration-500 group-hover:scale-[1.04]"
                 />
                 <span className="absolute left-4 top-4 rounded-full bg-cream px-3 py-1 text-xs font-black text-rust shadow-soft">
@@ -113,7 +113,7 @@ export function CatalogGrid({ items, showCategoryFilter = false }: CatalogGridPr
                   <p className="min-h-4 text-xs font-bold uppercase tracking-[0.1em] text-rust">{item.note ?? ""}</p>
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-4 pt-1">
-                  <span className="font-hand text-2xl font-bold text-rust">
+                  <span className="text-lg font-bold tabular-nums text-espresso">
                     {item.displayPrice ?? "Price varies by drop"}
                   </span>
                 </div>

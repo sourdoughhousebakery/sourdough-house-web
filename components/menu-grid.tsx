@@ -90,7 +90,7 @@ export function MenuGrid({ items, hotplateUrl }: MenuGridProps) {
                 </div>
                 <p className="line-clamp-3 text-sm leading-6 text-espresso/66">{description}</p>
                 <div className="mt-auto flex items-center justify-between gap-4">
-                  <span className="font-hand text-2xl font-bold text-rust">
+                  <span className="text-lg font-bold tabular-nums text-espresso">
                     {isAvailable ? item.price : "Sold out"}
                   </span>
                   <span className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-espresso/18 bg-white/70 px-4 text-sm font-bold text-espresso transition group-hover:border-espresso/35 group-hover:bg-white">
