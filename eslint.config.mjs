@@ -5,7 +5,7 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTypescript,
   {
-    ignores: ["archive/**", ".next/**", "next-env.d.ts", "scripts/**/*.cjs"]
+    ignores: ["archive/**", ".next/**", ".vercel/**", "next-env.d.ts", "scripts/**/*.cjs"]
   }
 ];
 
