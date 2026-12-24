@@ -12,10 +12,20 @@ describe("menu category mapping", () => {
     for (const item of items) {
       expect(MENU_TABS).toContain(item.menuCategory);
     }
+    expect(items).toHaveLength(25);
+    expect(items.filter((item) => item.menuCategory === "Sweet Rolls").map((item) => item.name)).toEqual([
+      "Classic Cinnamon Rolls",
+      "Orange Cinnamon Rolls",
+      "Cinnamon Pecan Rolls",
+      "Blueberry Lemon Sweet Rolls"
+    ]);
+    expect(items.filter((item) => item.menuCategory === "Breads")).toHaveLength(6);
+    expect(items.filter((item) => item.menuCategory === "Scones")).toHaveLength(6);
+    expect(items.filter((item) => item.menuCategory === "Cookies & Brownies")).toHaveLength(4);
+    expect(items.filter((item) => item.menuCategory === "Flights")).toHaveLength(5);
     expect(items.find((item) => item.name === "Sourdough Bread Flight")?.menuCategory).toBe("Flights");
-    expect(items.find((item) => item.name === "Scone Flight")?.menuCategory).toBe("Flights");
-    expect(items.find((item) => item.name === "Orange Cinnamon Rolls")?.menuCategory).toBe("Sweet Rolls");
-    expect(items.find((item) => item.name === "Cosmic Brownie")?.menuCategory).toBe("Cookies & Brownies");
+    expect(items.find((item) => item.name === "Sourdough Cookie Box: 2 Dozen Mixed Box")?.menuCategory).toBe("Flights");
+    expect(items.find((item) => item.name === "English Muffins (4-Pack)")?.menuCategory).toBe("Breads");
     expect(items.find((item) => item.name === "Classic Original Sourdough")?.menuCategory).toBe("Breads");
     expect(items.find((item) => item.name === "Lemon Blueberry Scones")?.menuCategory).toBe("Scones");
   });
@@ -33,11 +43,12 @@ describe("menu category mapping", () => {
     expect(rotationBadgeForItem("Classic Original Sourdough")).toBe("Bakery Staple");
     expect(rotationBadgeForItem("Scone Flight")).toBe("Bakery Staple");
     expect(rotationBadgeForItem("Pumpkin Cobbler Scones")).toBe("Seasonal Favorite");
-    expect(rotationBadgeForItem("Jalapeño Cheddar Bread")).toBe("Bi-Weekly Rotation");
+    expect(rotationBadgeForItem("Jalapeño Cheddar Sourdough")).toBe("Bi-Weekly Rotation");
+    expect(rotationBadgeForItem("Classic Original Sourdough", { typicallyAvailable: true })).toBe("Bakery Staple");
   });
 
   it("keeps flights out of bread and scone tabs", () => {
     expect(mapMenuCategory("Sourdough Bread Flight", "Bread")).toBe("Flights");
-    expect(mapMenuCategory("Scone Flight", "Scones")).toBe("Flights");
+    expect(mapMenuCategory("Sourdough Cookie Box: 1 Dozen Ranger", "Cookies")).toBe("Flights");
   });
 });

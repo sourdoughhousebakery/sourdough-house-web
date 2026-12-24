@@ -9,6 +9,7 @@ export type BakeDropStatus = {
   menuLine: string;
   pickupDateLabel: string | null;
   statusSubline: string | null;
+  scheduleLines: Array<{ label: string; text: string }> | null;
   ordersOpen: boolean;
 };
 
@@ -22,8 +23,11 @@ export function isBakeDropLive(status: Pick<BakeDropStatus, "ordersOpen">) {
 const CLOSED_HERO = "Double Oak, TX · Bi-weekly Saturday porch pickups · Next bake date announced soon";
 const CLOSED_MENU = "Next bake drop announced soon";
 const CONFIRMED_NEXT_BAKE_ENDS_AT = Date.parse("2027-01-09T18:00:00Z");
-const CONFIRMED_NEXT_BAKE_LINE =
-  "Next Porch Pickup: Sat, Jan 9, 2027 (9 AM–12 PM CST) · Pre-orders close Thu, Jan 7 at 7 PM";
+const CONFIRMED_NEXT_BAKE_LINES = [
+  { label: "Next Porch Pickup:", text: "Sat, Jan 9 · 9 AM–12 PM CST" },
+  { label: "Pre-orders:", text: "Open Wed, Dec 30 at 9 AM · Close Thu, Jan 7 at 6 PM CST" }
+];
+const CONFIRMED_NEXT_BAKE_LINE = CONFIRMED_NEXT_BAKE_LINES.map((line) => `${line.label} ${line.text}`).join(" · ");
 
 function closedBakeStatus(now: number): BakeDropStatus {
   if (now < CONFIRMED_NEXT_BAKE_ENDS_AT) {
@@ -34,6 +38,7 @@ function closedBakeStatus(now: number): BakeDropStatus {
       menuLine: CONFIRMED_NEXT_BAKE_LINE,
       pickupDateLabel: "Sat, Jan 9, 2027",
       statusSubline: null,
+      scheduleLines: CONFIRMED_NEXT_BAKE_LINES,
       ordersOpen: false
     };
   }
@@ -45,6 +50,7 @@ function closedBakeStatus(now: number): BakeDropStatus {
     menuLine: CLOSED_MENU,
     pickupDateLabel: null,
     statusSubline: null,
+    scheduleLines: null,
     ordersOpen: false
   };
 }
@@ -122,6 +128,7 @@ export function formatBakeDropStatus(
       menuLine: `Last call! Pre-orders close tonight at ${closeHour} · ${pickupDateLabel} pickup`,
       pickupDateLabel,
       statusSubline: null,
+      scheduleLines: null,
       ordersOpen: true
     };
   }
@@ -133,6 +140,7 @@ export function formatBakeDropStatus(
     menuLine: `Next Porch Pickup: ${pickupDateLabel} · Orders close ${closeWeekday} ${closeHour}`,
     pickupDateLabel,
     statusSubline: null,
+    scheduleLines: null,
     ordersOpen: true
   };
 }

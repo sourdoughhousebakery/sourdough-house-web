@@ -52,10 +52,14 @@ describe("formatBakeDropStatus", () => {
     expect(upcoming).toEqual({
       kind: "closed",
       state: "closed",
-      heroLine: "Next Porch Pickup: Sat, Jan 9, 2027 (9 AM–12 PM CST) · Pre-orders close Thu, Jan 7 at 7 PM",
-      menuLine: "Next Porch Pickup: Sat, Jan 9, 2027 (9 AM–12 PM CST) · Pre-orders close Thu, Jan 7 at 7 PM",
+      heroLine: "Next Porch Pickup: Sat, Jan 9 · 9 AM–12 PM CST · Pre-orders: Open Wed, Dec 30 at 9 AM · Close Thu, Jan 7 at 6 PM CST",
+      menuLine: "Next Porch Pickup: Sat, Jan 9 · 9 AM–12 PM CST · Pre-orders: Open Wed, Dec 30 at 9 AM · Close Thu, Jan 7 at 6 PM CST",
       pickupDateLabel: "Sat, Jan 9, 2027",
       statusSubline: null,
+      scheduleLines: [
+        { label: "Next Porch Pickup:", text: "Sat, Jan 9 · 9 AM–12 PM CST" },
+        { label: "Pre-orders:", text: "Open Wed, Dec 30 at 9 AM · Close Thu, Jan 7 at 6 PM CST" }
+      ],
       ordersOpen: false
     });
     expect(isBakeDropLive(upcoming)).toBe(false);
@@ -73,6 +77,7 @@ describe("formatBakeDropStatus", () => {
       menuLine: "Next bake drop announced soon",
       pickupDateLabel: null,
       statusSubline: null,
+      scheduleLines: null,
       ordersOpen: false
     });
     expect(isBakeDropLive(closed)).toBe(false);

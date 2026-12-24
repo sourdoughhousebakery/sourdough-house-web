@@ -1,3 +1,4 @@
+import catalogSeed from "@/data/catalog-items.json";
 import type { BakeCatalogItem } from "@/lib/catalog/types";
 import type { FallbackMenuItem, ProcessStep, Testimonial } from "@/lib/hotplate/types";
 
@@ -155,97 +156,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
   }
 ];
 
-export const bakeCatalogItems: BakeCatalogItem[] = [
-  {
-    id: "country-sourdough",
-    name: "Country Sourdough",
-    price: "$10",
-    description:
-      "A slow-fermented everyday loaf with a crisp crust, open crumb, and balanced tang.",
-    category: "Bread",
-    image:
-      "/catalog/real/bread-classic-original.webp",
-    isActive: true,
-    isFeatured: true,
-    isTypicallyAvailable: true,
-    showPrice: true,
-    note: "Core bake"
-  },
-  {
-    id: "jalapeno-cheddar",
-    name: "Jalapeno Cheddar",
-    price: "$12",
-    description:
-      "A savory loaf with aged cheddar, roasted jalapeno warmth, and a golden blistered crust.",
-    category: "Bread",
-    image:
-      "/catalog/real/bread-jalapeno-cheddar.webp",
-    isActive: true,
-    isFeatured: true,
-    isTypicallyAvailable: true,
-    showPrice: true,
-    note: "Fan favorite"
-  },
-  {
-    id: "sourdough-cookies",
-    name: "Sourdough Cookies",
-    price: "$18 / dozen",
-    description:
-      "Chewy bakery cookies with deep brown sugar flavor and a little sourdough magic.",
-    category: "Sweets",
-    image:
-      "/catalog/real/cookies-snickerdoodles.webp",
-    isActive: true,
-    isFeatured: true,
-    isTypicallyAvailable: true,
-    showPrice: true
-  },
-  {
-    id: "morning-muffins",
-    name: "Morning Muffins",
-    price: "$16 / half dozen",
-    description:
-      "Tender muffins baked in small batches with seasonal fruit, spice, and sourdough depth.",
-    category: "Breakfast",
-    image:
-      "/catalog/real/english-muffins-4.webp",
-    isActive: true,
-    isFeatured: false,
-    isTypicallyAvailable: false,
-    showPrice: false,
-    note: "Rotates with seasonal flavors"
-  },
-  {
-    id: "cinnamon-rolls",
-    name: "Cinnamon Rolls",
-    price: "$24 / pan",
-    description:
-      "Soft sourdough rolls with cinnamon sugar swirls and a simple vanilla glaze.",
-    category: "Specials",
-    image:
-      "/catalog/real/classic-cinnamon-rolls-4-pack.webp",
-    isActive: true,
-    isFeatured: false,
-    isTypicallyAvailable: false,
-    showPrice: true,
-    note: "Weekend special"
-  },
-  {
-    id: "custom-orders",
-    name: "Custom Orders",
-    price: "Request quote",
-    description:
-      "Seasonal boxes, party platters, cakes, and special bakes for gatherings.",
-    category: "Custom",
-    image:
-      "/catalog/real/cookie-box-mixed-2-dozen.webp",
-    isActive: true,
-    isFeatured: false,
-    isTypicallyAvailable: false,
-    showPrice: false,
-    note: "Ask before ordering"
-  }
-];
+export const bakeCatalogItems: BakeCatalogItem[] = catalogSeed as BakeCatalogItem[];
 
 export const processSteps: ProcessStep[] = [
   {

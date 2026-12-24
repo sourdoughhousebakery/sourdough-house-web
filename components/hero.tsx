@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { BETWEEN_DROPS_CTA, type BakeDropStatus } from "@/lib/hotplate/bake-status";
+import { BakeScheduleStatus } from "./bake-schedule-status";
 import { BrandLogoLockup } from "./brand-logo-lockup";
 import { ButtonLink } from "./button-link";
 
@@ -24,10 +25,10 @@ export function Hero({ bakeStatus, hotplateUrl }: HeroProps) {
           <div className="mb-6 flex justify-center lg:justify-start">
             <BrandLogoLockup width="clamp(240px, 28vw, 340px)" tone="copper" />
           </div>
-          <p className="flex items-start gap-2 text-sm leading-6 text-ink-muted">
+          <div className="flex items-start gap-2">
             <span className={`mt-2 size-2.5 shrink-0 rounded-full ${statusDot[bakeStatus.kind]}`} aria-hidden />
-            <span>{bakeStatus.heroLine}</span>
-          </p>
+            <BakeScheduleStatus status={bakeStatus} fallback={bakeStatus.heroLine} />
+          </div>
           <h1 className="mt-4 max-w-xl text-balance font-serif text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] text-espresso">
             Small-Batch Sourdough, Baked for Saturday Morning.
           </h1>

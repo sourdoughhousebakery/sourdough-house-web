@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BakeScheduleStatus } from "@/components/bake-schedule-status";
 import { ButtonLink } from "@/components/button-link";
 import { MenuItemDetailModal, type MenuItemDetail } from "@/components/menu-item-detail-modal";
 import { shouldUnoptimizeImage } from "@/lib/images";
@@ -79,7 +80,9 @@ export function NextBakeMenu({
     <div>
       <div className="mb-8">
         <h1 className="font-serif text-5xl leading-none text-espresso md:text-6xl">Next Bake Menu</h1>
-        <p className="mt-3 text-base text-ink-muted">{bakeStatus.menuLine}</p>
+        <div className="mt-3">
+          <BakeScheduleStatus status={bakeStatus} fallback={bakeStatus.menuLine} />
+        </div>
         {!isDropLive ? (
           <p className="mt-4 rounded-[16px] border border-border-warm bg-cream-soft px-4 py-3 text-sm leading-6 text-ink-muted">
             Orders open on drop days —{" "}
@@ -150,7 +153,7 @@ export function NextBakeMenu({
                   </div>
                   <Badge item={item} />
                   <p className="text-sm leading-6 text-ink-muted">
-                    {isDropLive ? "Pick your flavors at checkout" : "A typical bake from our Double Oak kitchen"}
+                    {isDropLive ? "Pick your flavors at checkout" : item.description}
                   </p>
                   {isDropLive ? (
                     item.isAvailable ? (

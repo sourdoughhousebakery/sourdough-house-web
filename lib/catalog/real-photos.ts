@@ -36,8 +36,19 @@ const realPhotosByName: Record<string, string> = {
   "custom orders": "/catalog/real/cookie-box-mixed-2-dozen.webp",
   "blueberry lemon sweet rolls": "/catalog/real/blueberry-lemon-sweet-rolls-2-pack.webp",
   "cranberry walnut bread": "/catalog/real/bread-cranberry-walnut.webp",
+  "cranberry walnut sourdough": "/catalog/real/bread-cranberry-walnut.webp",
   "cinnamon pecan rolls": "/catalog/real/cinnamon-pecan-rolls-4-pack.webp",
-  "classic cinnamon rolls": "/catalog/real/classic-cinnamon-rolls-4-pack.webp"
+  "classic cinnamon rolls": "/catalog/real/classic-cinnamon-rolls-4-pack.webp",
+  "jalapeño cheddar sourdough": "/catalog/real/bread-jalapeno-cheddar.webp",
+  "italian herb & cheddar sourdough": "/catalog/real/bread-italian-herb-cheddar.webp",
+  "cherry pecan sourdough": "/catalog/real/bread-cherry-pecan.webp",
+  "english muffins (4-pack)": "/catalog/real/english-muffins-4.webp",
+  "snickerdoodles": "/catalog/real/cookies-snickerdoodles.webp",
+  "oatmeal cream pies (2-pack)": "/catalog/real/oatmeal-cream-pies-2-pack.webp",
+  "sourdough cookie box: 1 dozen ranger": "/catalog/real/cookie-box-ranger-dozen.webp",
+  "sourdough cookie box: 1 dozen snickerdoodles": "/catalog/real/cookie-box-snickerdoodles-dozen.webp",
+  "sourdough cookie box: 1 dozen triple chocolate chip": "/catalog/real/cookie-box-triple-chocolate-dozen.webp",
+  "sourdough cookie box: 2 dozen mixed box": "/catalog/real/cookie-box-mixed-2-dozen.webp"
 };
 
 function normalizeName(name: string) {
