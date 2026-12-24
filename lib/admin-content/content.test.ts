@@ -23,7 +23,7 @@ describe("getDefaultAdminContent", () => {
       imageBadge: "Fresh this bake",
       imageNote: "Starter-fed, hand-shaped, baked to share"
     });
-    expect(content.contact.email).toBe("hello@sourdoughhouse.com");
+    expect(content.contact.email).toBe("admin@sourdoughhousebakery.com");
     expect(content.testimonials).toHaveLength(2);
     expect(content.testimonials[0]).toMatchObject({
       quote: "The best bread I have ever had. You can taste the time and care in every slice.",
