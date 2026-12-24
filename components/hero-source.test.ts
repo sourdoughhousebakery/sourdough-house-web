@@ -9,6 +9,6 @@ describe("homepage hero", () => {
     expect(hero).toContain('tone="copper"');
     expect(hero).toContain("Small-Batch Sourdough, Baked for Saturday Morning.");
     expect(hero).toContain("See Next Bake's Menu");
-    expect(hero).toContain("/catalog/ai-previews/cinnamon-pecan-bread.jpg");
+    expect(hero).toContain("/catalog/real/bread-classic-original.webp");
   });
 });

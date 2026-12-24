@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ButtonLink } from "@/components/button-link";
 import { MenuItemDetailModal, type MenuItemDetail } from "@/components/menu-item-detail-modal";
 import { shouldUnoptimizeImage } from "@/lib/images";
-import type { BakeDropStatus } from "@/lib/hotplate/bake-status";
+import { BAKE_DROP_LIST_HREF, BETWEEN_DROPS_CTA, isBakeDropLive, type BakeDropStatus } from "@/lib/hotplate/bake-status";
 import { MENU_TABS, filterItemsByTab, type MenuTab } from "@/lib/menu/categories";
 import type { NextBakeMenuItem } from "@/lib/menu/next-bake-items";
 
@@ -23,7 +24,24 @@ function Badge({ item }: { item: NextBakeMenuItem }) {
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${badgeClass[item.badge]}`}>{item.badge}</span>;
 }
 
-function toDetail(item: NextBakeMenuItem, orderUrl: string): MenuItemDetail {
+function toDetail(item: NextBakeMenuItem, orderUrl: string, isDropLive: boolean): MenuItemDetail {
+  if (!isDropLive) {
+    return {
+      id: item.id,
+      name: item.name,
+      category: item.menuCategory,
+      description: item.description,
+      image: item.image,
+      imageAlt: `${item.name} from Sourdough House Bakery`,
+      priceLabel: item.priceLabel ?? "Price confirmed on drop day",
+      statusLabel: item.badge ?? undefined,
+      note: item.isFlight ? "Pick your flavors at checkout when the next drop opens" : item.note,
+      actionHref: BAKE_DROP_LIST_HREF,
+      actionLabel: BETWEEN_DROPS_CTA,
+      actionExternal: false
+    };
+  }
+
   return {
     id: item.id,
     name: item.name,
@@ -51,6 +69,7 @@ export function NextBakeMenu({
 }) {
   const [tab, setTab] = useState<MenuTab>("All");
   const [selected, setSelected] = useState<MenuItemDetail | null>(null);
+  const isDropLive = isBakeDropLive(bakeStatus);
   const visible = useMemo(() => filterItemsByTab(items, tab), [items, tab]);
   const flights = visible.filter((item) => item.isFlight);
   const showFlights = (tab === "All" || tab === "Flights") && flights.length > 0;
@@ -61,6 +80,15 @@ export function NextBakeMenu({
       <div className="mb-8">
         <h1 className="font-serif text-5xl leading-none text-espresso md:text-6xl">Next Bake Menu</h1>
         <p className="mt-3 text-base text-ink-muted">{bakeStatus.menuLine}</p>
+        {!isDropLive ? (
+          <p className="mt-4 rounded-[16px] border border-border-warm bg-cream-soft px-4 py-3 text-sm leading-6 text-ink-muted">
+            Orders open on drop days —{" "}
+            <Link href={BAKE_DROP_LIST_HREF} className="font-semibold text-copper underline underline-offset-4">
+              {BETWEEN_DROPS_CTA}
+            </Link>
+            .
+          </p>
+        ) : null}
       </div>
 
       <div role="tablist" aria-label="Filter menu by category" className="mb-6 flex flex-wrap gap-2">
@@ -99,7 +127,7 @@ export function NextBakeMenu({
                 <button
                   type="button"
                   className="relative min-h-[180px] text-left"
-                  onClick={() => setSelected(toDetail(item, orderUrl))}
+                  onClick={() => setSelected(toDetail(item, orderUrl, isDropLive))}
                   aria-label={`View details for ${item.name}`}
                 >
                   <Image
@@ -121,14 +149,18 @@ export function NextBakeMenu({
                     ) : null}
                   </div>
                   <Badge item={item} />
-                  <p className="text-sm leading-6 text-ink-muted">Pick your flavors at checkout</p>
-                  {item.isAvailable ? (
-                    <ButtonLink href={orderUrl} external className="mt-auto self-start">
-                      Pre-Order
-                    </ButtonLink>
-                  ) : (
-                    <span className="mt-auto inline-flex min-h-11 items-center text-sm font-bold text-ink-muted">Sold Out for This Bake</span>
-                  )}
+                  <p className="text-sm leading-6 text-ink-muted">
+                    {isDropLive ? "Pick your flavors at checkout" : "A typical bake from our Double Oak kitchen"}
+                  </p>
+                  {isDropLive ? (
+                    item.isAvailable ? (
+                      <ButtonLink href={orderUrl} external className="mt-auto self-start">
+                        Pre-Order
+                      </ButtonLink>
+                    ) : (
+                      <span className="mt-auto inline-flex min-h-11 items-center text-sm font-bold text-ink-muted">Sold Out for This Bake</span>
+                    )
+                  ) : null}
                 </div>
               </article>
             ))}
@@ -145,7 +177,7 @@ export function NextBakeMenu({
             <button
               type="button"
               className="relative aspect-[4/3] overflow-hidden text-left"
-              onClick={() => setSelected(toDetail(item, orderUrl))}
+              onClick={() => setSelected(toDetail(item, orderUrl, isDropLive))}
               aria-label={`View details for ${item.name}`}
             >
               <Image
@@ -166,13 +198,15 @@ export function NextBakeMenu({
               </div>
               <Badge item={item} />
               <p className="line-clamp-2 text-sm leading-6 text-ink-muted">{item.description}</p>
-              {item.isAvailable ? (
-                <ButtonLink href={orderUrl} external className="mt-auto self-start min-h-10 px-4">
-                  Pre-Order
-                </ButtonLink>
-              ) : (
-                <span className="mt-auto text-sm font-bold text-ink-muted">Sold Out for This Bake</span>
-              )}
+              {isDropLive ? (
+                item.isAvailable ? (
+                  <ButtonLink href={orderUrl} external className="mt-auto self-start min-h-10 px-4">
+                    Pre-Order
+                  </ButtonLink>
+                ) : (
+                  <span className="mt-auto text-sm font-bold text-ink-muted">Sold Out for This Bake</span>
+                )
+              ) : null}
             </div>
           </article>
         ))}

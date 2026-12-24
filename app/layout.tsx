@@ -29,7 +29,7 @@ const caveat = Caveat({
   display: "swap"
 });
 
-const ogImage = "/catalog/ai-previews/cinnamon-pecan-bread.jpg";
+const ogImage = "/catalog/real/bread-classic-original.webp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -67,16 +67,17 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { orderUrl } = await getDisplayMenu();
+  const { orderUrl, bakeStatus } = await getDisplayMenu();
+  const ordersOpen = bakeStatus.ordersOpen;
 
   return (
     <html lang="en" className={`${dmSans.variable} ${dmSerif.variable} ${caveat.variable}`}>
       <body className="font-sans antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
-        <SiteHeader hotplateUrl={orderUrl} />
+        <SiteHeader hotplateUrl={orderUrl} ordersOpen={ordersOpen} />
         <main id="main-content" tabIndex={-1}>{children}</main>
-        <SiteFooter />
-        <StickyOrder hotplateUrl={orderUrl} />
+        <SiteFooter ordersOpen={ordersOpen} />
+        <StickyOrder hotplateUrl={orderUrl} ordersOpen={ordersOpen} />
       </body>
     </html>
   );

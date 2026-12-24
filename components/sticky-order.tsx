@@ -1,13 +1,16 @@
 "use client";
 
-import { ShoppingBag } from "lucide-react";
+import { Bell, ShoppingBag } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BETWEEN_DROPS_CTA } from "@/lib/hotplate/bake-status";
 
 type StickyOrderProps = {
   hotplateUrl: string;
+  ordersOpen: boolean;
 };
 
-export function StickyOrder({ hotplateUrl }: StickyOrderProps) {
+export function StickyOrder({ hotplateUrl, ordersOpen }: StickyOrderProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -16,6 +19,9 @@ export function StickyOrder({ hotplateUrl }: StickyOrderProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const className =
+    "mx-auto flex max-w-md items-center justify-center gap-2 rounded-full bg-rust px-5 py-3 text-sm font-black text-white";
 
   return (
     <div
@@ -26,15 +32,17 @@ export function StickyOrder({ hotplateUrl }: StickyOrderProps) {
       aria-hidden={!visible}
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
-      <a
-        href={hotplateUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-full bg-rust px-5 py-3 text-sm font-black text-white"
-      >
-        <ShoppingBag aria-hidden size={18} />
-        Pre-Order Next Bake
-      </a>
+      {ordersOpen ? (
+        <a href={hotplateUrl} target="_blank" rel="noreferrer" className={className}>
+          <ShoppingBag aria-hidden size={18} />
+          Pre-Order Next Bake
+        </a>
+      ) : (
+        <Link href="/#bake-drop-list" className={className}>
+          <Bell aria-hidden size={18} />
+          {BETWEEN_DROPS_CTA}
+        </Link>
+      )}
     </div>
   );
 }

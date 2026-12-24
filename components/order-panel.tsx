@@ -10,7 +10,7 @@ const iconByName = {
   Timer
 };
 
-export function OrderPanel({ hotplateUrl }: { hotplateUrl: string }) {
+export function OrderPanel({ hotplateUrl, ordersOpen }: { hotplateUrl: string; ordersOpen: boolean }) {
   return (
     <MotionSection className="px-5 py-16">
       <div className="mx-auto grid max-w-6xl gap-8 rounded-[2rem] bg-espresso p-6 text-white shadow-lift md:p-10 lg:grid-cols-[0.9fr_1.1fr]">
@@ -19,8 +19,8 @@ export function OrderPanel({ hotplateUrl }: { hotplateUrl: string }) {
           <h2 className="mt-3 font-serif text-5xl leading-none">{orderPanelContent.title}</h2>
           <p className="mt-5 text-lg leading-8 text-white/82">{orderPanelContent.description}</p>
           <div className="mt-7">
-            <ButtonLink href={hotplateUrl} external variant="dark">
-              {orderPanelContent.ctaLabel}
+            <ButtonLink href={ordersOpen ? hotplateUrl : "/#bake-drop-list"} external={ordersOpen} variant="dark">
+              {ordersOpen ? orderPanelContent.ctaLabel : "Get Notified About Next Bake"}
             </ButtonLink>
           </div>
         </div>

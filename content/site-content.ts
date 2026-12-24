@@ -83,8 +83,8 @@ export const heroContent = {
   secondaryCtaLabel: "See Next Bake's Menu",
   highlights: ["72-hour flavor, bi-weekly drops", "Saturday porch pickup"],
   image: {
-    src: "/catalog/ai-previews/cinnamon-pecan-bread.jpg",
-    alt: "Small-batch sourdough loaf from Sourdough House Bakery"
+    src: "/catalog/real/bread-classic-original.webp",
+    alt: "Classic original sourdough loaf from Sourdough House Bakery"
   },
   imageBadge: "Fresh this bake",
   imageNote: "Starter-fed, hand-shaped, baked to share"
@@ -99,7 +99,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "A slow-fermented everyday loaf with a crisp crust, open crumb, and balanced tang.",
     category: "Bread",
     image:
-      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/bread-classic-original.webp",
     badge: "Best seller"
   },
   {
@@ -110,7 +110,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "A savory loaf with aged cheddar, roasted jalapeno warmth, and a golden blistered crust.",
     category: "Bread",
     image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/bread-jalapeno-cheddar.webp",
     badge: "Fan favorite"
   },
   {
@@ -121,7 +121,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Chewy bakery cookies with deep brown sugar flavor and a little sourdough magic.",
     category: "Sweets",
     image:
-      "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/cookies-snickerdoodles.webp"
   },
   {
     id: "morning-muffins",
@@ -131,7 +131,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Tender muffins baked in small batches with seasonal fruit, spice, and sourdough depth.",
     category: "Breakfast",
     image:
-      "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/english-muffins-4.webp"
   },
   {
     id: "cinnamon-rolls",
@@ -141,7 +141,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Soft sourdough rolls with cinnamon sugar swirls and a simple vanilla glaze.",
     category: "Specials",
     image:
-      "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/classic-cinnamon-rolls-4-pack.webp"
   },
   {
     id: "custom-orders",
@@ -151,7 +151,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Seasonal boxes, party platters, cakes, and special bakes for gatherings.",
     category: "Custom",
     image:
-      "https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/cookie-box-mixed-2-dozen.webp"
   }
 ];
 
@@ -164,7 +164,7 @@ export const bakeCatalogItems: BakeCatalogItem[] = [
       "A slow-fermented everyday loaf with a crisp crust, open crumb, and balanced tang.",
     category: "Bread",
     image:
-      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/bread-classic-original.webp",
     isActive: true,
     isFeatured: true,
     isTypicallyAvailable: true,
@@ -179,7 +179,7 @@ export const bakeCatalogItems: BakeCatalogItem[] = [
       "A savory loaf with aged cheddar, roasted jalapeno warmth, and a golden blistered crust.",
     category: "Bread",
     image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/bread-jalapeno-cheddar.webp",
     isActive: true,
     isFeatured: true,
     isTypicallyAvailable: true,
@@ -194,7 +194,7 @@ export const bakeCatalogItems: BakeCatalogItem[] = [
       "Chewy bakery cookies with deep brown sugar flavor and a little sourdough magic.",
     category: "Sweets",
     image:
-      "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/cookies-snickerdoodles.webp",
     isActive: true,
     isFeatured: true,
     isTypicallyAvailable: true,
@@ -208,7 +208,7 @@ export const bakeCatalogItems: BakeCatalogItem[] = [
       "Tender muffins baked in small batches with seasonal fruit, spice, and sourdough depth.",
     category: "Breakfast",
     image:
-      "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/english-muffins-4.webp",
     isActive: true,
     isFeatured: false,
     isTypicallyAvailable: false,
@@ -223,7 +223,7 @@ export const bakeCatalogItems: BakeCatalogItem[] = [
       "Soft sourdough rolls with cinnamon sugar swirls and a simple vanilla glaze.",
     category: "Specials",
     image:
-      "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/classic-cinnamon-rolls-4-pack.webp",
     isActive: true,
     isFeatured: false,
     isTypicallyAvailable: false,
@@ -238,7 +238,7 @@ export const bakeCatalogItems: BakeCatalogItem[] = [
       "Seasonal boxes, party platters, cakes, and special bakes for gatherings.",
     category: "Custom",
     image:
-      "https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/cookie-box-mixed-2-dozen.webp",
     isActive: true,
     isFeatured: false,
     isTypicallyAvailable: false,
@@ -285,8 +285,8 @@ export const storyPreviewContent = {
   title: "Born from a starter, raised with care.",
   ctaLabel: "Read the story",
   image: {
-    src: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1400&q=85",
-    alt: "Baker shaping dough on a floured work surface"
+    src: "/catalog/real/sourdough-bread-flight.webp",
+    alt: "Sourdough bread flight from Sourdough House Bakery"
   }
 };
 

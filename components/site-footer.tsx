@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { navItems } from "@/content/site-content";
 import { adminDataSource } from "@/lib/admin-data/source";
+import { BETWEEN_DROPS_CTA } from "@/lib/hotplate/bake-status";
 import { getHotplateUrl, siteConfig } from "@/lib/site";
 import { AdminPreviewContactIconLinks } from "./admin-preview-content";
 
-export async function SiteFooter() {
+export async function SiteFooter({ ordersOpen }: { ordersOpen: boolean }) {
   const [hero, announcement, contact, testimonials] = await Promise.all([
     adminDataSource.hero.get(),
     adminDataSource.announcement.get(),
@@ -24,9 +25,15 @@ export async function SiteFooter() {
             <span>Double Oak, Texas · Sourdough House Bakery</span>
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-semibold text-ink-muted">
-            <a href={getHotplateUrl()} target="_blank" rel="noreferrer" className="hover:text-copper">
-              Pre-Order on Hotplate
-            </a>
+            {ordersOpen ? (
+              <a href={getHotplateUrl()} target="_blank" rel="noreferrer" className="hover:text-copper">
+                Pre-Order on Hotplate
+              </a>
+            ) : (
+              <Link href="/#bake-drop-list" className="hover:text-copper">
+                {BETWEEN_DROPS_CTA}
+              </Link>
+            )}
             <a href="https://shop.sourdoughhousebakery.com/" target="_blank" rel="noreferrer" className="hover:text-copper">
               Merch Shop
             </a>

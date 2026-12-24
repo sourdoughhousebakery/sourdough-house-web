@@ -5,14 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { navItems } from "@/content/site-content";
+import { BETWEEN_DROPS_CTA } from "@/lib/hotplate/bake-status";
 import { siteConfig } from "@/lib/site";
 import { ButtonLink } from "./button-link";
 
 type SiteHeaderProps = {
   hotplateUrl: string;
+  ordersOpen: boolean;
 };
 
-export function SiteHeader({ hotplateUrl }: SiteHeaderProps) {
+export function SiteHeader({ hotplateUrl, ordersOpen }: SiteHeaderProps) {
+  const ctaHref = ordersOpen ? hotplateUrl : "/#bake-drop-list";
+  const ctaLabel = ordersOpen ? "Pre-Order Next Bake" : BETWEEN_DROPS_CTA;
+  const ctaExternal = ordersOpen;
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -61,8 +66,8 @@ export function SiteHeader({ hotplateUrl }: SiteHeaderProps) {
         </div>
 
         <div className="hidden md:block">
-          <ButtonLink href={hotplateUrl} external className="min-h-10 px-4">
-            Pre-Order Next Bake
+          <ButtonLink href={ctaHref} external={ctaExternal} className="min-h-10 px-4">
+            {ctaLabel}
           </ButtonLink>
         </div>
 
@@ -103,8 +108,8 @@ export function SiteHeader({ hotplateUrl }: SiteHeaderProps) {
               </Link>
             );
           })}
-          <ButtonLink href={hotplateUrl} external className="w-full" onClick={() => setIsOpen(false)}>
-            Pre-Order Next Bake
+          <ButtonLink href={ctaHref} external={ctaExternal} className="w-full" onClick={() => setIsOpen(false)}>
+            {ctaLabel}
           </ButtonLink>
         </div>
       ) : null}

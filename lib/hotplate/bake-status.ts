@@ -4,14 +4,50 @@ export type BakeDropKind = "open" | "closing-soon" | "closed";
 
 export type BakeDropStatus = {
   kind: BakeDropKind;
+  state: BakeDropKind;
   heroLine: string;
   menuLine: string;
   pickupDateLabel: string | null;
+  statusSubline: string | null;
   ordersOpen: boolean;
 };
 
+export const BAKE_DROP_LIST_HREF = "/#bake-drop-list";
+export const BETWEEN_DROPS_CTA = "Get Notified About Next Bake";
+
+export function isBakeDropLive(status: Pick<BakeDropStatus, "ordersOpen">) {
+  return status.ordersOpen;
+}
+
 const CLOSED_HERO = "Double Oak, TX · Bi-weekly Saturday porch pickups · Next bake date announced soon";
-const CLOSED_MENU = "Next bi-weekly drop opens soon · Join the Bake Drop List for email reminders";
+const CLOSED_MENU = "Next bake drop announced soon";
+const CONFIRMED_NEXT_BAKE_ENDS_AT = Date.parse("2027-01-09T18:00:00Z");
+const CONFIRMED_NEXT_BAKE_LINE =
+  "Next Porch Pickup: Sat, Jan 9, 2027 (9 AM–12 PM CST) · Pre-orders close Thu, Jan 7 at 7 PM";
+
+function closedBakeStatus(now: number): BakeDropStatus {
+  if (now < CONFIRMED_NEXT_BAKE_ENDS_AT) {
+    return {
+      kind: "closed",
+      state: "closed",
+      heroLine: CONFIRMED_NEXT_BAKE_LINE,
+      menuLine: CONFIRMED_NEXT_BAKE_LINE,
+      pickupDateLabel: "Sat, Jan 9, 2027",
+      statusSubline: null,
+      ordersOpen: false
+    };
+  }
+
+  return {
+    kind: "closed",
+    state: "closed",
+    heroLine: CLOSED_HERO,
+    menuLine: CLOSED_MENU,
+    pickupDateLabel: null,
+    statusSubline: null,
+    ordersOpen: false
+  };
+}
 
 function dateLabel(stamp: number, zone: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -56,13 +92,7 @@ export function formatBakeDropStatus(
 ): BakeDropStatus {
   const now = options.now ?? Date.now();
   const live = options.live ?? Boolean(schedule);
-  const closed: BakeDropStatus = {
-    kind: "closed",
-    heroLine: CLOSED_HERO,
-    menuLine: CLOSED_MENU,
-    pickupDateLabel: null,
-    ordersOpen: false
-  };
+  const closed = closedBakeStatus(now);
 
   if (!live || !schedule) return closed;
 
@@ -87,18 +117,22 @@ export function formatBakeDropStatus(
   if (closingSoon) {
     return {
       kind: "closing-soon",
+      state: "closing-soon",
       heroLine: `Double Oak, TX · Last call! Pre-orders close tonight at ${closeHour} · ${pickupDateLabel} pickup`,
       menuLine: `Last call! Pre-orders close tonight at ${closeHour} · ${pickupDateLabel} pickup`,
       pickupDateLabel,
+      statusSubline: null,
       ordersOpen: true
     };
   }
 
   return {
     kind: "open",
+    state: "open",
     heroLine: `Double Oak, TX · Next Porch Pickup: ${pickupDateLabel} · Pre-orders close ${closeWeekday} ${closeHour}`,
     menuLine: `Next Porch Pickup: ${pickupDateLabel} · Orders close ${closeWeekday} ${closeHour}`,
     pickupDateLabel,
+    statusSubline: null,
     ordersOpen: true
   };
 }

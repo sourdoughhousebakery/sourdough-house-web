@@ -1,3 +1,4 @@
+import { DEFAULT_BAKE_PHOTO, resolveBakeImage } from "@/lib/catalog/real-photos";
 import type { PublicCatalogItem } from "@/lib/catalog/types";
 import type { HotplateMenuItem } from "@/lib/hotplate/types";
 import { isFlightItem, mapMenuCategory, rotationBadgeForItem, type MenuCategory, type RotationBadge } from "./categories";
@@ -16,7 +17,7 @@ export type NextBakeMenuItem = {
   note?: string;
 };
 
-const fallbackImage = "/catalog/ai-previews/cinnamon-pecan-bread.jpg";
+const fallbackImage = DEFAULT_BAKE_PHOTO;
 
 export function fromHotplateItem(item: HotplateMenuItem): NextBakeMenuItem {
   const isFlight = isFlightItem(item.name, item.category);
@@ -24,7 +25,7 @@ export function fromHotplateItem(item: HotplateMenuItem): NextBakeMenuItem {
     id: item.id,
     name: item.name,
     description: item.description || "Fresh from the Sourdough House Bakery kitchen.",
-    image: item.image || fallbackImage,
+    image: resolveBakeImage(item.name, item.image || fallbackImage),
     category: item.category,
     menuCategory: mapMenuCategory(item.name, item.category),
     priceLabel: item.price,
@@ -40,7 +41,7 @@ export function fromCatalogItem(item: PublicCatalogItem): NextBakeMenuItem {
     id: item.id,
     name: item.name,
     description: item.description,
-    image: item.image || fallbackImage,
+    image: resolveBakeImage(item.name, item.image || fallbackImage, { preferLocal: true }),
     category: item.category,
     menuCategory: mapMenuCategory(item.name, item.category),
     priceLabel: item.showPrice ? item.displayPrice : null,

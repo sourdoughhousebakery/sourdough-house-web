@@ -48,7 +48,7 @@ export function BakeDropSignup({ hotplateUrl }: { hotplateUrl: string }) {
   }
 
   return (
-    <section id="bake-drop-signup" className="px-5 pb-10">
+    <section id="bake-drop-list" className="px-5 pb-10">
       <div className="mx-auto max-w-6xl rounded-[16px] border border-border-warm bg-cream-soft p-5 shadow-card md:p-6">
         <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>

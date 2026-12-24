@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { fallbackMenuItems } from "@/content/site-content";
+import { resolveBakeImage } from "@/lib/catalog/real-photos";
 import { getHotplateUrl, siteConfig } from "@/lib/site";
 import type { HotplateEvent, HotplateMenuItem, MenuResult } from "./types";
 import { parseAvailableInventory } from "./inventory";
@@ -162,7 +163,7 @@ export function resolveDisplayMenuItems(menu: MenuResult, limit?: number) {
     menu.source === "live" && menu.items.length > 0
       ? menu.items.map((item) => ({
           ...item,
-          image: item.image ?? fallbackMenuItems[0].image
+          image: resolveBakeImage(item.name, item.image || fallbackMenuItems[0].image)
         }))
       : [];
 

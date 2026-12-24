@@ -19,8 +19,8 @@ export default function StoryPage() {
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.9fr_1fr] lg:items-center">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift">
             <Image
-              src="https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=1300&q=85"
-              alt="Freshly baked sourdough loaves cooling together"
+              src="/catalog/real/sourdough-bread-flight.webp"
+              alt="Sourdough bread flight from Sourdough House Bakery"
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="object-cover"

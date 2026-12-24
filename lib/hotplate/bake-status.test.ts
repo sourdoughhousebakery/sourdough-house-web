@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBakeDropStatus } from "./bake-status";
+import { formatBakeDropStatus, isBakeDropLive } from "./bake-status";
 import { parseHotplateSchedule } from "./schedule";
 
 const detail = {
@@ -24,6 +24,8 @@ describe("formatBakeDropStatus", () => {
     });
 
     expect(status.kind).toBe("open");
+    expect(status.state).toBe("open");
+    expect(status.ordersOpen).toBe(true);
     expect(status.menuLine).toBe("Next Porch Pickup: Sat, Jan 9 · Orders close Thu 7 PM");
     expect(status.heroLine).toContain("Next Porch Pickup: Sat, Jan 9");
     expect(status.ordersOpen).toBe(true);
@@ -36,17 +38,43 @@ describe("formatBakeDropStatus", () => {
     });
 
     expect(status.kind).toBe("closing-soon");
+    expect(isBakeDropLive(status)).toBe(true);
     expect(status.heroLine).toContain("Last call! Pre-orders close tonight at 7 PM");
     expect(status.heroLine).toContain("Sat, Jan 9 pickup");
   });
 
-  it("falls back when there is no live drop", () => {
-    expect(formatBakeDropStatus(null, { live: false })).toEqual({
+  it("shows the confirmed January 9 bake while that pickup window is still ahead", () => {
+    const upcoming = formatBakeDropStatus(null, {
+      live: false,
+      now: Date.parse("2026-12-24T18:00:00Z")
+    });
+
+    expect(upcoming).toEqual({
       kind: "closed",
-      heroLine: "Double Oak, TX · Bi-weekly Saturday porch pickups · Next bake date announced soon",
-      menuLine: "Next bi-weekly drop opens soon · Join the Bake Drop List for email reminders",
-      pickupDateLabel: null,
+      state: "closed",
+      heroLine: "Next Porch Pickup: Sat, Jan 9, 2027 (9 AM–12 PM CST) · Pre-orders close Thu, Jan 7 at 7 PM",
+      menuLine: "Next Porch Pickup: Sat, Jan 9, 2027 (9 AM–12 PM CST) · Pre-orders close Thu, Jan 7 at 7 PM",
+      pickupDateLabel: "Sat, Jan 9, 2027",
+      statusSubline: null,
       ordersOpen: false
     });
+    expect(isBakeDropLive(upcoming)).toBe(false);
+  });
+
+  it("falls back to generic between-drops copy after the confirmed bake ends", () => {
+    const closed = formatBakeDropStatus(null, {
+      live: false,
+      now: Date.parse("2027-01-09T18:00:00Z")
+    });
+    expect(closed).toEqual({
+      kind: "closed",
+      state: "closed",
+      heroLine: "Double Oak, TX · Bi-weekly Saturday porch pickups · Next bake date announced soon",
+      menuLine: "Next bake drop announced soon",
+      pickupDateLabel: null,
+      statusSubline: null,
+      ordersOpen: false
+    });
+    expect(isBakeDropLive(closed)).toBe(false);
   });
 });

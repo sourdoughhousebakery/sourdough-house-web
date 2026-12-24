@@ -1,11 +1,12 @@
 import { ArrowUpRight, Bell } from "lucide-react";
 import Link from "next/link";
 import { homeNextStepsContent } from "@/content/site-content";
+import { BETWEEN_DROPS_CTA } from "@/lib/hotplate/bake-status";
 import { getHotplateUrl } from "@/lib/site";
 import { ButtonLink } from "./button-link";
 import { MotionSection } from "./motion-section";
 
-export function HomeNextSteps() {
+export function HomeNextSteps({ ordersOpen }: { ordersOpen: boolean }) {
   return (
     <MotionSection className="px-5 py-6 md:py-10">
       <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-espresso text-cream">
@@ -15,8 +16,12 @@ export function HomeNextSteps() {
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">{homeNextStepsContent.eyebrow}</p>
               <h2 className="mt-3 max-w-xl text-balance font-serif text-4xl leading-tight md:text-5xl">{homeNextStepsContent.title}</h2>
             </div>
-            <ButtonLink href={getHotplateUrl()} external className="self-start shrink-0 md:self-auto">
-              Pre-Order Next Bake <ArrowUpRight aria-hidden size={17} className="ml-2" />
+            <ButtonLink
+              href={ordersOpen ? getHotplateUrl() : "/#bake-drop-list"}
+              external={ordersOpen}
+              className="self-start shrink-0 md:self-auto"
+            >
+              {ordersOpen ? "Pre-Order Next Bake" : BETWEEN_DROPS_CTA} <ArrowUpRight aria-hidden size={17} className="ml-2" />
             </ButtonLink>
           </div>
           <p className="mt-5 max-w-2xl text-base leading-7 text-cream/80">{homeNextStepsContent.description}</p>

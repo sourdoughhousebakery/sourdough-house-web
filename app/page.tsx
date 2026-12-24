@@ -66,7 +66,7 @@ export default async function HomePage() {
           )}
         </div>
       </MotionSection>
-      <HomeNextSteps />
+      <HomeNextSteps ordersOpen={menu.bakeStatus.ordersOpen} />
       <TestimonialBand />
     </>
   );

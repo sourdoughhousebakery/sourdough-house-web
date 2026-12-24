@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { BakeDropStatus } from "@/lib/hotplate/bake-status";
+import { BETWEEN_DROPS_CTA, type BakeDropStatus } from "@/lib/hotplate/bake-status";
 import { BrandLogoLockup } from "./brand-logo-lockup";
 import { ButtonLink } from "./button-link";
 
@@ -40,7 +40,7 @@ export function Hero({ bakeStatus, hotplateUrl }: HeroProps) {
                 Pre-Order Next Bake
               </ButtonLink>
             ) : (
-              <ButtonLink href="#bake-drop-signup">Join the Bake Drop List</ButtonLink>
+              <ButtonLink href="/#bake-drop-list">{BETWEEN_DROPS_CTA}</ButtonLink>
             )}
             <ButtonLink href="/menu" variant="secondary">
               {ordersOpen ? "See Next Bake's Menu" : "See Typical Menu"}
@@ -49,8 +49,8 @@ export function Hero({ bakeStatus, hotplateUrl }: HeroProps) {
         </div>
         <div className="relative min-h-[280px] lg:min-h-[520px]">
           <Image
-            src="/catalog/ai-previews/cinnamon-pecan-bread.jpg"
-            alt="Small-batch sourdough loaf from Sourdough House Bakery"
+            src="/catalog/real/bread-classic-original.webp"
+            alt="Classic original sourdough loaf from Sourdough House Bakery"
             fill
             priority
             sizes="(min-width: 1024px) 46vw, 100vw"
@@ -59,8 +59,8 @@ export function Hero({ bakeStatus, hotplateUrl }: HeroProps) {
           <div className="absolute inset-x-4 bottom-4 hidden overflow-hidden rounded-2xl border border-white/40 shadow-lift sm:block sm:w-[46%]">
             <div className="relative aspect-[4/3]">
               <Image
-                src="/catalog/ai-previews/orange-cinnamon-rolls.jpg"
-                alt="Sweet rolls from Sourdough House Bakery"
+                src="/catalog/real/orange-cinnamon-rolls-4-pack.webp"
+                alt="Orange cinnamon rolls from Sourdough House Bakery"
                 fill
                 sizes="240px"
                 className="object-cover"
