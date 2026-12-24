@@ -8,7 +8,7 @@ export const siteConfig = {
   instagramUrl: "https://www.instagram.com/",
   facebookUrl: "https://www.facebook.com/",
   tiktokUrl: "https://www.tiktok.com/",
-  email: "admin@sourdoughhousebakery.com",
+  email: "info@sourdoughhousebakery.com",
   pickupArea: "Local pickup"
 };
 
