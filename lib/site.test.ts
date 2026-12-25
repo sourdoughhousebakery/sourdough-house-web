@@ -1,16 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { getContactLinks, getSocialLinks, siteConfig } from "./site";
+import { getContactLinks, getSocialLinks, normalizeSocialHref, siteConfig } from "./site";
 
 describe("getSocialLinks", () => {
+  it("uses the bakery profile URLs by default", () => {
+    expect(getSocialLinks(siteConfig)).toEqual([
+      { label: "Instagram", href: "https://www.instagram.com/sourdoughhousebakery2026" },
+      { label: "Facebook", href: "https://www.facebook.com/share/1GU1HmScfg/" },
+      { label: "TikTok", href: "https://www.tiktok.com/@sourdoughhousebakery" }
+    ]);
+  });
+
   it("omits placeholder platform URLs", () => {
-    expect(getSocialLinks(siteConfig).map((link) => link.label)).toEqual([]);
+    expect(
+      getSocialLinks({
+        ...siteConfig,
+        instagramUrl: "https://www.instagram.com/",
+        facebookUrl: "https://www.facebook.com/",
+        tiktokUrl: "https://www.tiktok.com/"
+      }).map((link) => link.label)
+    ).toEqual([]);
   });
 
   it("keeps configured profile URLs", () => {
     expect(
       getSocialLinks({
         ...siteConfig,
-        instagramUrl: "https://www.instagram.com/sourdoughhouse/"
+        instagramUrl: "https://www.instagram.com/sourdoughhouse/",
+        facebookUrl: "https://www.facebook.com/",
+        tiktokUrl: "https://www.tiktok.com/"
       })
     ).toEqual([{ label: "Instagram", href: "https://www.instagram.com/sourdoughhouse" }]);
   });
@@ -28,6 +45,21 @@ describe("getSocialLinks", () => {
       { label: "Facebook", href: "https://www.facebook.com/sourdoughhouse" },
       { label: "TikTok", href: "https://www.tiktok.com/@sourdoughhouse" }
     ]);
+  });
+
+  it("keeps Facebook profile ids and strips only tracking params", () => {
+    expect(normalizeSocialHref("Facebook", "https://www.facebook.com/share/1GU1HmScfg/")).toBe(
+      "https://www.facebook.com/share/1GU1HmScfg/"
+    );
+    expect(normalizeSocialHref("TikTok", "https://www.tiktok.com/@sourdoughhousebakery")).toBe(
+      "https://www.tiktok.com/@sourdoughhousebakery"
+    );
+    expect(
+      normalizeSocialHref(
+        "Facebook",
+        "https://www.facebook.com/profile.php?id=123456789&mibextid=abc&fbclid=xyz&utm_source=share"
+      )
+    ).toBe("https://www.facebook.com/profile.php?id=123456789");
   });
 });
 

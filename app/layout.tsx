@@ -29,24 +29,26 @@ const caveat = Caveat({
   display: "swap"
 });
 
+const ogImage = "/catalog/real/bread-classic-original.webp";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} | Small-batch sourdough bakery`,
+    default: "Sourdough House Bakery — Double Oak, TX",
     template: `%s | ${siteConfig.shortName}`
   },
   description: siteConfig.description,
   openGraph: {
-    title: siteConfig.name,
+    title: "Sourdough House Bakery — Double Oak, TX",
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     images: [
       {
-        url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85",
+        url: ogImage,
         width: 1200,
-        height: 630,
-        alt: "Fresh artisan sourdough loaf"
+        height: 1200,
+        alt: "Small-batch sourdough loaf from Sourdough House Bakery"
       }
     ],
     locale: "en_US",
@@ -54,8 +56,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description
+    title: "Sourdough House Bakery — Double Oak, TX",
+    description: siteConfig.description,
+    images: [ogImage]
   },
   icons: {
     icon: "/favicon.svg",
@@ -64,16 +67,17 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { orderUrl } = await getDisplayMenu();
+  const { orderUrl, bakeStatus } = await getDisplayMenu();
+  const ordersOpen = bakeStatus.ordersOpen;
 
   return (
     <html lang="en" className={`${dmSans.variable} ${dmSerif.variable} ${caveat.variable}`}>
       <body className="font-sans antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
-        <SiteHeader hotplateUrl={orderUrl} />
+        <SiteHeader hotplateUrl={orderUrl} ordersOpen={ordersOpen} />
         <main id="main-content" tabIndex={-1}>{children}</main>
-        <SiteFooter />
-        <StickyOrder hotplateUrl={orderUrl} />
+        <SiteFooter ordersOpen={ordersOpen} />
+        <StickyOrder hotplateUrl={orderUrl} ordersOpen={ordersOpen} />
       </body>
     </html>
   );

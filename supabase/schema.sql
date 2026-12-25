@@ -43,10 +43,18 @@ create index if not exists catalog_items_public_idx
 create index if not exists testimonials_public_idx
   on testimonials (is_active, sort_order, name);
 
+create table if not exists bake_drop_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  email_normalized text not null unique,
+  created_at timestamptz not null default now()
+);
+
 alter table catalog_items enable row level security;
 alter table catalog_categories enable row level security;
 alter table site_content enable row level security;
 alter table testimonials enable row level security;
+alter table bake_drop_subscribers enable row level security;
 
 begin;
 

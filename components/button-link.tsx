@@ -12,9 +12,9 @@ type ButtonLinkProps = {
 
 const variants = {
   primary:
-    "bg-gold text-espresso shadow-[0_16px_40px_rgba(223,153,49,0.28)] hover:-translate-y-0.5 hover:bg-gold-dark",
+    "bg-rust text-white shadow-[0_10px_24px_rgba(169,67,44,0.22)] hover:-translate-y-0.5 hover:bg-rust-hover",
   secondary:
-    "border border-espresso/18 bg-white/70 text-espresso hover:-translate-y-0.5 hover:border-espresso/35 hover:bg-white",
+    "border border-espresso bg-transparent text-espresso hover:-translate-y-0.5 hover:bg-cream-soft",
   dark:
     "bg-espresso text-cream shadow-[0_18px_42px_rgba(54,36,25,0.28)] hover:-translate-y-0.5 hover:bg-espresso-dark",
   light:

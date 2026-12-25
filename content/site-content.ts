@@ -1,11 +1,11 @@
+import catalogSeed from "@/data/catalog-items.json";
 import type { BakeCatalogItem } from "@/lib/catalog/types";
 import type { FallbackMenuItem, ProcessStep, Testimonial } from "@/lib/hotplate/types";
 
 export const navItems = [
   { href: "/menu", label: "Menu" },
-  { href: "/story", label: "Story" },
-  { href: "/order", label: "Order" },
-  { href: "https://shop.sourdoughhousebakery.com/", label: "Shop" },
+  { href: "/story", label: "Our Story" },
+  { href: "https://shop.sourdoughhousebakery.com/", label: "Merch" },
   { href: "/contact", label: "Contact" }
 ];
 
@@ -13,13 +13,13 @@ export const pageIntros = {
   menu: {
     fallbackEyebrow: "Bakery menu",
     liveEyebrow: "Live menu",
-    title: "What we bake for you.",
+    title: "Next Bake Menu",
     fallbackDescription: "Browse the regular bakery catalog, then check Hotplate when a fresh drop opens."
   },
   story: {
     eyebrow: "Our story",
-    title: "Born from a starter, raised with love.",
-    description: "Small-batch baking with patient fermentation, honest ingredients, and a weekly rhythm customers can count on."
+    title: "Born from a starter, raised with care.",
+    description: "Small-batch baking with patient fermentation, honest ingredients, and a bi-weekly rhythm customers can count on."
   },
   order: {
     eyebrow: "Order online",
@@ -45,8 +45,8 @@ export const homeContent = {
   featuredMenu: {
     fallbackEyebrow: "What we bake",
     liveEyebrow: "Fresh from Hotplate",
-    title: "This week's table.",
-    ctaLabel: "View full menu"
+    title: "From the next bake.",
+    ctaLabel: "See Next Bake's Menu"
   }
 };
 
@@ -77,17 +77,17 @@ export const homeNextStepsContent = {
 } as const;
 
 export const heroContent = {
-  eyebrow: "Small batch · Slow fermented",
-  title: "Bread baked with love and patience.",
-  description: "Handcrafted sourdough breads, cookies, muffins, rolls, and seasonal treats released in fresh local drops.",
-  primaryCtaLabel: "Order on Hotplate",
-  secondaryCtaLabel: "Meet the bakery",
-  highlights: ["72-hour flavor, weekly drops", "Easy local pickup"],
+  eyebrow: "Small-batch · Slow fermented",
+  title: "Small-Batch Sourdough, Baked for Saturday Morning.",
+  description: "Small-batch loaves, flights, and sweet rolls baked fresh from our Double Oak home kitchen.",
+  primaryCtaLabel: "Pre-Order Next Bake",
+  secondaryCtaLabel: "See Next Bake's Menu",
+  highlights: ["72-hour flavor, bi-weekly drops", "Saturday porch pickup"],
   image: {
-    src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1400&q=85",
-    alt: "Fresh artisan sourdough loaf on a bakery table"
+    src: "/images/hero-loaf-sign-clean.jpg",
+    alt: "Jalapeño cheddar sourdough loaf beside the Sourdough House Bakery wooden sign"
   },
-  imageBadge: "Fresh this week",
+  imageBadge: "Fresh this bake",
   imageNote: "Starter-fed, hand-shaped, baked to share"
 };
 
@@ -100,7 +100,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "A slow-fermented everyday loaf with a crisp crust, open crumb, and balanced tang.",
     category: "Bread",
     image:
-      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/bread-classic-original.webp",
     badge: "Best seller"
   },
   {
@@ -111,7 +111,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "A savory loaf with aged cheddar, roasted jalapeno warmth, and a golden blistered crust.",
     category: "Bread",
     image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
+      "/catalog/real/bread-jalapeno-cheddar.webp",
     badge: "Fan favorite"
   },
   {
@@ -122,7 +122,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Chewy bakery cookies with deep brown sugar flavor and a little sourdough magic.",
     category: "Sweets",
     image:
-      "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/cookies-snickerdoodles.webp"
   },
   {
     id: "morning-muffins",
@@ -132,7 +132,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Tender muffins baked in small batches with seasonal fruit, spice, and sourdough depth.",
     category: "Breakfast",
     image:
-      "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/english-muffins-4.webp"
   },
   {
     id: "cinnamon-rolls",
@@ -142,7 +142,7 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Soft sourdough rolls with cinnamon sugar swirls and a simple vanilla glaze.",
     category: "Specials",
     image:
-      "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/classic-cinnamon-rolls-4-pack.webp"
   },
   {
     id: "custom-orders",
@@ -152,101 +152,11 @@ export const fallbackMenuItems: FallbackMenuItem[] = [
       "Seasonal boxes, party platters, cakes, and special bakes for gatherings.",
     category: "Custom",
     image:
-      "https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?auto=format&fit=crop&w=1200&q=80"
+      "/catalog/real/cookie-box-mixed-2-dozen.webp"
   }
 ];
 
-export const bakeCatalogItems: BakeCatalogItem[] = [
-  {
-    id: "country-sourdough",
-    name: "Country Sourdough",
-    price: "$10",
-    description:
-      "A slow-fermented everyday loaf with a crisp crust, open crumb, and balanced tang.",
-    category: "Bread",
-    image:
-      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=80",
-    isActive: true,
-    isFeatured: true,
-    isTypicallyAvailable: true,
-    showPrice: true,
-    note: "Core bake"
-  },
-  {
-    id: "jalapeno-cheddar",
-    name: "Jalapeno Cheddar",
-    price: "$12",
-    description:
-      "A savory loaf with aged cheddar, roasted jalapeno warmth, and a golden blistered crust.",
-    category: "Bread",
-    image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
-    isActive: true,
-    isFeatured: true,
-    isTypicallyAvailable: true,
-    showPrice: true,
-    note: "Fan favorite"
-  },
-  {
-    id: "sourdough-cookies",
-    name: "Sourdough Cookies",
-    price: "$18 / dozen",
-    description:
-      "Chewy bakery cookies with deep brown sugar flavor and a little sourdough magic.",
-    category: "Sweets",
-    image:
-      "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1200&q=80",
-    isActive: true,
-    isFeatured: true,
-    isTypicallyAvailable: true,
-    showPrice: true
-  },
-  {
-    id: "morning-muffins",
-    name: "Morning Muffins",
-    price: "$16 / half dozen",
-    description:
-      "Tender muffins baked in small batches with seasonal fruit, spice, and sourdough depth.",
-    category: "Breakfast",
-    image:
-      "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=1200&q=80",
-    isActive: true,
-    isFeatured: false,
-    isTypicallyAvailable: false,
-    showPrice: false,
-    note: "Rotates with seasonal flavors"
-  },
-  {
-    id: "cinnamon-rolls",
-    name: "Cinnamon Rolls",
-    price: "$24 / pan",
-    description:
-      "Soft sourdough rolls with cinnamon sugar swirls and a simple vanilla glaze.",
-    category: "Specials",
-    image:
-      "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=1200&q=80",
-    isActive: true,
-    isFeatured: false,
-    isTypicallyAvailable: false,
-    showPrice: true,
-    note: "Weekend special"
-  },
-  {
-    id: "custom-orders",
-    name: "Custom Orders",
-    price: "Request quote",
-    description:
-      "Seasonal boxes, party platters, cakes, and special bakes for gatherings.",
-    category: "Custom",
-    image:
-      "https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?auto=format&fit=crop&w=1200&q=80",
-    isActive: true,
-    isFeatured: false,
-    isTypicallyAvailable: false,
-    showPrice: false,
-    note: "Ask before ordering"
-  }
-];
+export const bakeCatalogItems: BakeCatalogItem[] = catalogSeed as BakeCatalogItem[];
 
 export const processSteps: ProcessStep[] = [
   {
@@ -286,8 +196,8 @@ export const storyPreviewContent = {
   title: "Born from a starter, raised with care.",
   ctaLabel: "Read the story",
   image: {
-    src: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1400&q=85",
-    alt: "Baker shaping dough on a floured work surface"
+    src: "/catalog/real/sourdough-bread-flight.webp",
+    alt: "Sourdough bread flight from Sourdough House Bakery"
   }
 };
 
@@ -295,7 +205,7 @@ export const orderPanelContent = {
   eyebrow: "Order online",
   title: "Fresh bread, easy pickup.",
   description:
-    "Hotplate keeps the weekly menu current, handles payment, and makes it easy to get notified when the next bake opens.",
+    "Hotplate keeps the next bake menu current, handles payment, and makes it easy to get notified when the next bake opens.",
   ctaLabel: "Open Hotplate",
   steps: [
     { title: "Watch the drop", description: "Hotplate shows what is available this week.", icon: "Bell" },

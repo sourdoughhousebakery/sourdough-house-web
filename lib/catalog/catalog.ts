@@ -1,4 +1,5 @@
 import { bakeCatalogItems } from "@/content/site-content";
+import { resolveBakeImage } from "./real-photos";
 import type { BakeCatalogItem, PublicCatalogItem } from "./types";
 
 export function getPublicCatalogItems(items: BakeCatalogItem[] = bakeCatalogItems): PublicCatalogItem[] {
@@ -6,6 +7,7 @@ export function getPublicCatalogItems(items: BakeCatalogItem[] = bakeCatalogItem
     .filter((item) => item.isActive)
     .map((item) => ({
       ...item,
+      image: resolveBakeImage(item.name, item.image, { preferLocal: true }),
       displayPrice: item.showPrice ? item.price : null,
       availabilityLabel: item.isTypicallyAvailable ? "Typically available" : "Not always on sale"
     }));
@@ -25,7 +27,7 @@ export function createCatalogItem(items: BakeCatalogItem[], id = `catalog-${Date
       name: "New bake",
       description: "Describe this bake so customers understand what makes it special.",
       category: "Bakery",
-      image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
+      image: "/catalog/real/bread-classic-original.webp",
       price: "",
       isActive: true,
       isFeatured: false,

@@ -1,8 +1,10 @@
 import { cache } from "react";
 import { fallbackMenuItems } from "@/content/site-content";
+import { resolveBakeImage } from "@/lib/catalog/real-photos";
 import { getHotplateUrl, siteConfig } from "@/lib/site";
 import type { HotplateEvent, HotplateMenuItem, MenuResult } from "./types";
 import { parseAvailableInventory } from "./inventory";
+import { formatBakeDropStatus } from "./bake-status";
 import { parseHotplateSchedule, summarizeHotplateSchedule } from "./schedule";
 
 const HOTPLATE_API_BASE = "https://bets.hotplate.com/trpc";
@@ -161,7 +163,7 @@ export function resolveDisplayMenuItems(menu: MenuResult, limit?: number) {
     menu.source === "live" && menu.items.length > 0
       ? menu.items.map((item) => ({
           ...item,
-          image: item.image ?? fallbackMenuItems[0].image
+          image: resolveBakeImage(item.name, item.image || fallbackMenuItems[0].image)
         }))
       : [];
 
@@ -177,10 +179,13 @@ export function resolveHotplateOrderUrl(menu: MenuResult, storefrontUrl: string)
 export async function getDisplayMenu(limit?: number) {
   const menu = await getHotplateMenu();
 
+  const liveSchedule = menu.source === "live" ? menu.event?.schedule ?? null : null;
+
   return {
     ...menu,
     orderUrl: resolveHotplateOrderUrl(menu, getHotplateUrl()),
-    schedule: summarizeHotplateSchedule(menu.source === "live" ? menu.event?.schedule : null),
+    schedule: summarizeHotplateSchedule(liveSchedule),
+    bakeStatus: formatBakeDropStatus(liveSchedule, { live: menu.source === "live" }),
     displayItems: resolveDisplayMenuItems(menu, limit)
   };
 }

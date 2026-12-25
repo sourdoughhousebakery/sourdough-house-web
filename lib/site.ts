@@ -5,10 +5,10 @@ export const siteConfig = {
     "Small-batch sourdough breads, cookies, muffins, and pastries made with slow fermentation and local pickup.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sourdough-house-bakery.vercel.app",
   hotplateChefId: process.env.HOTPLATE_CHEF_ID?.trim() ?? "",
-  instagramUrl: "https://www.instagram.com/",
-  facebookUrl: "https://www.facebook.com/",
-  tiktokUrl: "https://www.tiktok.com/",
-  email: "hello@sourdoughhouse.com",
+  instagramUrl: "https://www.instagram.com/sourdoughhousebakery2026/",
+  facebookUrl: "https://www.facebook.com/share/1GU1HmScfg/",
+  tiktokUrl: "https://www.tiktok.com/@sourdoughhousebakery",
+  email: "info@sourdoughhousebakery.com",
   pickupArea: "Local pickup"
 };
 
@@ -46,7 +46,18 @@ function isConfiguredUrl(href: string) {
   return !placeholderSocialUrls.has(normalized);
 }
 
-function normalizeSocialHref(platform: SocialLink["label"], value: string) {
+function isTrackingParam(key: string) {
+  const normalized = key.trim().toLowerCase();
+  return normalized === "mibextid" || normalized === "fbclid" || normalized.startsWith("utm_");
+}
+
+function stripTrackingParams(url: URL) {
+  for (const key of [...url.searchParams.keys()]) {
+    if (isTrackingParam(key)) url.searchParams.delete(key);
+  }
+}
+
+export function normalizeSocialHref(platform: SocialLink["label"], value: string) {
   const trimmed = value.trim();
   if (!trimmed) return null;
 
@@ -56,7 +67,7 @@ function normalizeSocialHref(platform: SocialLink["label"], value: string) {
     const url = new URL(withProtocol);
     url.protocol = "https:";
     url.hash = "";
-    url.search = "";
+    stripTrackingParams(url);
 
     if (platform === "Instagram") {
       url.hostname = "www.instagram.com";
@@ -70,8 +81,11 @@ function normalizeSocialHref(platform: SocialLink["label"], value: string) {
       if (handle) url.pathname = `/@${handle}`;
     }
 
-    const normalized = url.toString().replace(/\/$/, "");
-    return isConfiguredUrl(normalized) ? normalized : null;
+    const normalized = url.toString();
+    const comparable = normalized.replace(/\/$/, "");
+    if (!isConfiguredUrl(comparable)) return null;
+    if (platform === "Facebook" && url.pathname.startsWith("/share/")) return normalized;
+    return comparable;
   } catch {
     return null;
   }

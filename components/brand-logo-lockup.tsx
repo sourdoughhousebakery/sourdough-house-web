@@ -1,64 +1,37 @@
-import type { CSSProperties } from "react";
 import { siteConfig } from "@/lib/site";
 
 type BrandLogoLockupProps = {
   orientation?: "horizontal" | "vertical";
   width?: number | string;
   color?: string;
+  tone?: "copper" | "espresso";
   className?: string;
-};
-
-const layoutStyles = {
-  horizontal: {
-    wrapper: "inline-flex items-center gap-3",
-    mark: "w-[30%] flex-none",
-    text: "w-[66%] flex-none"
-  },
-  vertical: {
-    wrapper: "inline-flex flex-col items-center gap-0",
-    mark: "relative z-10 -mb-[13%] w-[92%] origin-top translate-x-[3%] translate-y-[20%] scale-y-[0.8]",
-    text: "relative z-20 w-full"
-  }
 };
 
 function toCssWidth(width: number | string) {
   return typeof width === "number" ? `${width}px` : width;
 }
 
-function logoMaskStyle(src: string, color: string): CSSProperties {
-  return {
-    backgroundColor: color,
-    maskImage: `url(${src})`,
-    maskPosition: "center",
-    maskRepeat: "no-repeat",
-    maskSize: "contain",
-    WebkitMaskImage: `url(${src})`,
-    WebkitMaskPosition: "center",
-    WebkitMaskRepeat: "no-repeat",
-    WebkitMaskSize: "contain"
-  };
-}
-
-export function BrandLogoLockup({ orientation = "horizontal", width = 220, color = "var(--color-espresso)", className = "" }: BrandLogoLockupProps) {
-  const layout = layoutStyles[orientation];
+export function BrandLogoLockup({
+  width = 220,
+  tone = "copper",
+  className = ""
+}: BrandLogoLockupProps) {
+  const webp = `/brand/logo-sourdough-house-bakery-${tone}.webp`;
+  const png = `/brand/logo-sourdough-house-bakery-${tone}.png`;
 
   return (
-    <span
-      className={`${layout.wrapper} ${className}`.trim()}
-      style={{ width: toCssWidth(width) }}
-      aria-label={siteConfig.name}
-      role="img"
-    >
-      <span
-        aria-hidden="true"
-        className={`aspect-[210/128] ${layout.mark}`}
-        style={logoMaskStyle("/brand/logo-dragonfly.svg", color)}
+    <picture className={className}>
+      <source srcSet={webp} type="image/webp" />
+      {/* Official USPTO lockup: WebP with PNG fallback, no CSS mask or scale transforms. */}
+      <img
+        src={png}
+        alt={siteConfig.name}
+        width={688}
+        height={547}
+        className="h-auto"
+        style={{ width: toCssWidth(width), maxWidth: "100%" }}
       />
-      <span
-        aria-hidden="true"
-        className={`aspect-[210/114] ${layout.text}`}
-        style={logoMaskStyle("/brand/logo-text.svg", color)}
-      />
-    </span>
+    </picture>
   );
 }

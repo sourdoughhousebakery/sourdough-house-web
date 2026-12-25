@@ -1,18 +1,18 @@
 {
   "hero": {
-    "eyebrow": "Small batch · Slow fermented",
-    "title": "Bread baked with love and patience.",
-    "description": "Handcrafted sourdough breads, cookies, muffins, rolls, and seasonal treats released in fresh local drops.",
-    "primaryCtaLabel": "Order on Hotplate",
+    "eyebrow": "Small-batch · Slow fermented",
+    "title": "Small-Batch Sourdough, Baked for Saturday Morning.",
+    "description": "Small-batch loaves, flights, and sweet rolls baked fresh from our Double Oak home kitchen.",
+    "primaryCtaLabel": "Pre-Order Next Bake",
     "primaryCtaUrl": "https://hotplate.com/sourdoughhouse43",
-    "secondaryCtaLabel": "Meet the bakery",
-    "secondaryCtaUrl": "/story",
-    "firstHighlight": "72-hour flavor, weekly drops",
-    "secondHighlight": "Easy local pickup",
-    "imageSrc": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1400&q=85",
-    "imageAlt": "Fresh artisan sourdough loaf on a bakery table",
-    "imageBadge": "Fresh stuff",
-    "imageNote": "Starter-fed, dick, baked to share"
+    "secondaryCtaLabel": "See Next Bake's Menu",
+    "secondaryCtaUrl": "/menu",
+    "firstHighlight": "72-hour flavor, bi-weekly drops",
+    "secondHighlight": "Saturday porch pickup",
+    "imageSrc": "/images/hero-loaf-sign-clean.jpg",
+    "imageAlt": "Jalapeño cheddar sourdough loaf beside the Sourdough House Bakery wooden sign",
+    "imageBadge": "Fresh this bake",
+    "imageNote": "Starter-fed, hand-shaped, baked to share"
   },
   "announcement": {
     "title": "",
@@ -22,10 +22,10 @@
     "isActive": false
   },
   "contact": {
-    "email": "info@sourdoughhouse.com",
+    "email": "info@sourdoughhousebakery.com",
     "instagramUrl": "https://www.instagram.com/sourdoughhousebakery2026/",
-    "facebookUrl": "https://www.facebook.com/sourdoughhouse",
-    "tiktokUrl": "https://www.tiktok.com/sourdoughhouse",
+    "facebookUrl": "https://www.facebook.com/share/1GU1HmScfg/",
+    "tiktokUrl": "https://www.tiktok.com/@sourdoughhousebakery",
     "pickupArea": "Local pickup"
   },
   "testimonials": [

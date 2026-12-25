@@ -3,18 +3,63 @@
 @theme {
   --color-cream: #fff7ea;
   --color-cream-soft: #fffaf2;
+  --color-surface-card: #fffaf2;
+  --color-surface-subtle: #f3e7d5;
+  --color-border-warm: #e5d5be;
   --color-gold: #e6a33a;
   --color-gold-dark: #cc8325;
-  --color-rust: #bd553d;
+  --color-rust: #a9432c;
+  --color-rust-hover: #913722;
+  --color-copper: #8f4f28;
   --color-espresso: #39271b;
   --color-espresso-dark: #24180f;
+  --color-ink-muted: #634c3e;
   --color-sage: #647f4f;
+  --color-sage-deep: #476236;
   --color-sky: #5f93b5;
   --font-sans: var(--font-dm-sans);
   --font-serif: var(--font-dm-serif);
   --font-hand: var(--font-caveat);
-  --shadow-soft: 0 12px 34px rgba(57, 39, 27, 0.1);
-  --shadow-lift: 0 24px 70px rgba(57, 39, 27, 0.18);
+  --shadow-soft: 0 2px 12px rgba(57, 39, 27, 0.06);
+  --shadow-lift: 0 6px 20px rgba(57, 39, 27, 0.1);
+  --shadow-card: 0 2px 12px rgba(57, 39, 27, 0.06);
+  --shadow-card-hover: 0 6px 20px rgba(57, 39, 27, 0.1);
+}
+
+:root {
+  --color-bg-cream: #fff7ea;
+  --color-surface-card: #fffaf2;
+  --color-surface-subtle: #f3e7d5;
+  --color-border-warm: #e5d5be;
+  --color-ink-primary: #39271b;
+  --color-ink-muted: #634c3e;
+  --color-brand-copper: #8f4f28;
+  --color-accent-gold: #e6a33a;
+  --color-accent-sage: #647f4f;
+  --color-cta-primary: #a9432c;
+  --color-cta-primary-hover: #913722;
+  --color-cta-text: #ffffff;
+  --badge-staple-bg: #e7efe1;
+  --badge-staple-text: #2e4a22;
+  --badge-staple-border: #c8dac0;
+  --badge-rotation-bg: #f9e8e3;
+  --badge-rotation-text: #8c341f;
+  --badge-rotation-border: #ebc9bf;
+  --badge-seasonal-bg: #fdf1d8;
+  --badge-seasonal-text: #6b4410;
+  --badge-seasonal-border: #eed8a6;
+  --badge-soldout-bg: #eae3da;
+  --badge-soldout-text: #57453a;
+  --badge-soldout-border: #d5c9bc;
+  --color-state-success-bg: #e7efe1;
+  --color-state-success-text: #2e4a22;
+  --color-state-error-bg: #fbe9e7;
+  --color-state-error-text: #8c2318;
+  --color-state-info-bg: #fdf1d8;
+  --color-state-info-text: #6b4410;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+  --radius-input: 10px;
 }
 
 * {
@@ -27,15 +72,13 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at top left, rgba(230, 163, 58, 0.22), transparent 34rem),
-    linear-gradient(180deg, var(--color-cream) 0%, var(--color-cream-soft) 48%, var(--color-cream) 100%);
-  color: var(--color-espresso);
+  background: var(--color-bg-cream);
+  color: var(--color-ink-primary);
   overflow-x: hidden;
 }
 
 ::selection {
-  background: rgba(230, 163, 58, 0.35);
+  background: rgba(143, 79, 40, 0.22);
 }
 
 a {
@@ -57,9 +100,8 @@ img {
   }
 }
 
-
 :where(a, button, summary, input, select, textarea):focus-visible {
-  outline: 2px solid var(--color-rust);
+  outline: 2px solid var(--color-cta-primary);
   outline-offset: 4px;
 }
 
@@ -68,7 +110,7 @@ img {
 }
 
 :where(h1, h2, h3, [id]) {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: 6.5rem;
 }
 
 .skip-link {
@@ -78,8 +120,8 @@ img {
   z-index: 150;
   transform: translateY(-200%);
   border-radius: 0.75rem;
-  background: var(--color-espresso);
-  color: var(--color-cream);
+  background: var(--color-ink-primary);
+  color: var(--color-bg-cream);
   padding: 0.9rem 1.25rem;
 }
 
@@ -98,11 +140,35 @@ img {
   border: 0;
   border-radius: 1.5rem;
   padding: 0;
-  background: var(--color-cream);
-  color: var(--color-espresso);
+  background: var(--color-bg-cream);
+  color: var(--color-ink-primary);
 }
 
 .menu-detail-dialog::backdrop {
   background: rgb(57 39 27 / 70%);
   backdrop-filter: blur(4px);
+}
+
+.badge-staple {
+  background: var(--badge-staple-bg);
+  color: var(--badge-staple-text);
+  border: 1px solid var(--badge-staple-border);
+}
+
+.badge-rotation {
+  background: var(--badge-rotation-bg);
+  color: var(--badge-rotation-text);
+  border: 1px solid var(--badge-rotation-border);
+}
+
+.badge-seasonal {
+  background: var(--badge-seasonal-bg);
+  color: var(--badge-seasonal-text);
+  border: 1px solid var(--badge-seasonal-border);
+}
+
+.badge-soldout {
+  background: var(--badge-soldout-bg);
+  color: var(--badge-soldout-text);
+  border: 1px solid var(--badge-soldout-border);
 }
