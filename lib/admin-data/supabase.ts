@@ -95,6 +95,26 @@ export function catalogItemFromRow(row: CatalogRow): BakeCatalogItem {
 
 const bundledCatalogItems = catalogItemDefaults as BakeCatalogItem[];
 
+// Persisted Supabase catalog_items can keep older Hotplate IDs and names that
+// no longer match the bundled catalog. Map those aliases to the bundled IDs.
+const bundledCatalogIdAliases: Record<string, string> = {
+  "hotplate-mixed-sourdough-cookie-box": "cookie-box-mixed-2-dozen",
+  "hotplate-snickerdoodle-cookie-box-12": "cookie-box-snickerdoodles-dozen",
+  "hotplate-snickerdoodle-cookies": "snickerdoodles",
+  "hotplate-oatmeal-cream-pies": "oatmeal-cream-pies-2-pack",
+  "hotplate-english-muffins": "english-muffins-4-pack",
+  "hotplate-cherry-pecan-bread": "cherry-pecan-sourdough"
+};
+
+const bundledCatalogNameAliases: Record<string, string> = {
+  "mixed sourdough cookie box": "cookie-box-mixed-2-dozen",
+  "sourdough snickerdoodle cookie box (12)": "cookie-box-snickerdoodles-dozen",
+  "snickerdoodle cookies": "snickerdoodles",
+  "oatmeal cream pies": "oatmeal-cream-pies-2-pack",
+  "english muffins": "english-muffins-4-pack",
+  "cherry pecan bread": "cherry-pecan-sourdough"
+};
+
 function normalizeCatalogName(name: string) {
   return name.trim().toLowerCase();
 }
@@ -104,9 +124,13 @@ function isBlankCatalogValue(value?: string | null) {
 }
 
 function findBundledCatalogItem(item: Pick<BakeCatalogItem, "id" | "name">, bundledItems: BakeCatalogItem[]) {
+  const normalizedName = normalizeCatalogName(item.name);
+  const aliasedId = bundledCatalogIdAliases[item.id] ?? bundledCatalogNameAliases[normalizedName];
+
   return (
     bundledItems.find((candidate) => candidate.id === item.id) ??
-    bundledItems.find((candidate) => normalizeCatalogName(candidate.name) === normalizeCatalogName(item.name))
+    bundledItems.find((candidate) => normalizeCatalogName(candidate.name) === normalizedName) ??
+    (aliasedId ? bundledItems.find((candidate) => candidate.id === aliasedId) : undefined)
   );
 }
 
@@ -129,9 +153,18 @@ export function mergeCatalogItemsWithBundled(
   persistedItems: BakeCatalogItem[],
   bundledItems: BakeCatalogItem[] = bundledCatalogItems
 ): BakeCatalogItem[] {
-  const merged = persistedItems.map((item) => withBundledCatalogFallbacks(item, findBundledCatalogItem(item, bundledItems)));
-  const seenIds = new Set(merged.map((item) => item.id));
-  const seenNames = new Set(merged.map((item) => normalizeCatalogName(item.name)));
+  const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
+  const merged = persistedItems.map((item) => {
+    const bundledItem = findBundledCatalogItem(item, bundledItems);
+    seenIds.add(item.id);
+    seenNames.add(normalizeCatalogName(item.name));
+    if (bundledItem) {
+      seenIds.add(bundledItem.id);
+      seenNames.add(normalizeCatalogName(bundledItem.name));
+    }
+    return withBundledCatalogFallbacks(item, bundledItem);
+  });
 
   for (const bundledItem of bundledItems) {
     const normalizedName = normalizeCatalogName(bundledItem.name);
