@@ -52,6 +52,19 @@
     "note": "2-pack $8 · 4-pack $18"
   },
   {
+    "id": "strawberry-sweet-rolls",
+    "name": "Strawberry Sweet Rolls",
+    "price": "$5–$18",
+    "description": "Soft sourdough sweet rolls swirled with real strawberries and topped with sweet vanilla glaze. Single $5 · 2-pack $8 · 4-pack $18",
+    "category": "Sweet Rolls",
+    "image": "/catalog/real/strawberry-sweet-rolls-4-pack.webp",
+    "isActive": true,
+    "isFeatured": false,
+    "isTypicallyAvailable": false,
+    "showPrice": true,
+    "note": "Single $5 · 2-pack $8 · 4-pack $18"
+  },
+  {
     "id": "classic-original-sourdough",
     "name": "Classic Original Sourdough",
     "price": "$12",

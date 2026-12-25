@@ -35,6 +35,7 @@ const realPhotosByName: Record<string, string> = {
   "cinnamon rolls": "/catalog/real/classic-cinnamon-rolls-4-pack.webp",
   "custom orders": "/catalog/real/cookie-box-mixed-2-dozen.webp",
   "blueberry lemon sweet rolls": "/catalog/real/blueberry-lemon-sweet-rolls-2-pack.webp",
+  "strawberry sweet rolls": "/catalog/real/strawberry-sweet-rolls-4-pack.webp",
   "cranberry walnut bread": "/catalog/real/bread-cranberry-walnut.webp",
   "cranberry walnut sourdough": "/catalog/real/bread-cranberry-walnut.webp",
   "cinnamon pecan rolls": "/catalog/real/cinnamon-pecan-rolls-4-pack.webp",

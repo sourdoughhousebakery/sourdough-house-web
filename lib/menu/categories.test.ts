@@ -12,12 +12,13 @@ describe("menu category mapping", () => {
     for (const item of items) {
       expect(MENU_TABS).toContain(item.menuCategory);
     }
-    expect(items).toHaveLength(27);
+    expect(items).toHaveLength(28);
     expect(items.filter((item) => item.menuCategory === "Sweet Rolls").map((item) => item.name)).toEqual([
       "Classic Cinnamon Rolls",
       "Orange Cinnamon Rolls",
       "Cinnamon Pecan Rolls",
-      "Blueberry Lemon Sweet Rolls"
+      "Blueberry Lemon Sweet Rolls",
+      "Strawberry Sweet Rolls"
     ]);
     expect(items.filter((item) => item.menuCategory === "Breads")).toHaveLength(6);
     expect(items.filter((item) => item.menuCategory === "Scones")).toHaveLength(6);
