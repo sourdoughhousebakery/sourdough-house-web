@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import adminContentDefaults from "@/data/admin-content.json";
+import catalogItemDefaults from "@/data/catalog-items.json";
 import {
   createEditableTestimonial,
   getDefaultAdminContent,
@@ -13,6 +15,7 @@ import {
   getFeaturedCatalogItems,
   getPublicCatalogItems,
 } from "@/lib/catalog/catalog";
+import { isUnsplashImage } from "@/lib/catalog/real-photos";
 import type { BakeCatalogItem } from "@/lib/catalog/types";
 import type { AdminDataSource, AssetRepository, CatalogRepository, CategoryRepository, CrudRepository, SingletonRepository } from "./types";
 
@@ -90,6 +93,57 @@ export function catalogItemFromRow(row: CatalogRow): BakeCatalogItem {
   };
 }
 
+const bundledCatalogItems = catalogItemDefaults as BakeCatalogItem[];
+
+function normalizeCatalogName(name: string) {
+  return name.trim().toLowerCase();
+}
+
+function isBlankCatalogValue(value?: string | null) {
+  return !value?.trim();
+}
+
+function findBundledCatalogItem(item: Pick<BakeCatalogItem, "id" | "name">, bundledItems: BakeCatalogItem[]) {
+  return (
+    bundledItems.find((candidate) => candidate.id === item.id) ??
+    bundledItems.find((candidate) => normalizeCatalogName(candidate.name) === normalizeCatalogName(item.name))
+  );
+}
+
+function withBundledCatalogFallbacks(item: BakeCatalogItem, bundledItem?: BakeCatalogItem): BakeCatalogItem {
+  if (!bundledItem) return item;
+
+  const currentImage = item.image.trim();
+  const bundledImage = bundledItem.image.trim();
+  const shouldFallbackImage =
+    (!currentImage || isUnsplashImage(currentImage)) && bundledImage.startsWith("/catalog/real/");
+
+  return {
+    ...item,
+    image: shouldFallbackImage ? bundledImage : item.image,
+    note: isBlankCatalogValue(item.note) && !isBlankCatalogValue(bundledItem.note) ? bundledItem.note : item.note
+  };
+}
+
+export function mergeCatalogItemsWithBundled(
+  persistedItems: BakeCatalogItem[],
+  bundledItems: BakeCatalogItem[] = bundledCatalogItems
+): BakeCatalogItem[] {
+  const merged = persistedItems.map((item) => withBundledCatalogFallbacks(item, findBundledCatalogItem(item, bundledItems)));
+  const seenIds = new Set(merged.map((item) => item.id));
+  const seenNames = new Set(merged.map((item) => normalizeCatalogName(item.name)));
+
+  for (const bundledItem of bundledItems) {
+    const normalizedName = normalizeCatalogName(bundledItem.name);
+    if (seenIds.has(bundledItem.id) || seenNames.has(normalizedName)) continue;
+    merged.push(bundledItem);
+    seenIds.add(bundledItem.id);
+    seenNames.add(normalizedName);
+  }
+
+  return merged;
+}
+
 export function catalogItemToRow(item: Partial<BakeCatalogItem>): Partial<CatalogRow> {
   return {
     ...(item.id !== undefined ? { id: item.id } : {}),
@@ -123,6 +177,30 @@ export function testimonialToRow(testimonial: Partial<EditableTestimonial>): Par
     ...(testimonial.name !== undefined ? { name: testimonial.name } : {}),
     ...(testimonial.source !== undefined ? { source: testimonial.source } : {}),
     ...(testimonial.isActive !== undefined ? { is_active: testimonial.isActive } : {})
+  };
+}
+
+function firstNonBlank(...values: Array<string | undefined>) {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value;
+  }
+  return "";
+}
+
+export function contactFromSiteContent(value?: Partial<EditableContact> | null): EditableContact {
+  const defaults: EditableContact = {
+    ...getDefaultAdminContent().contact,
+    ...adminContentDefaults.contact
+  };
+  const persisted = value ?? {};
+
+  return {
+    ...defaults,
+    ...persisted,
+    email: firstNonBlank(persisted.email, defaults.email),
+    instagramUrl: firstNonBlank(persisted.instagramUrl, defaults.instagramUrl),
+    facebookUrl: firstNonBlank(persisted.facebookUrl, defaults.facebookUrl),
+    tiktokUrl: firstNonBlank(persisted.tiktokUrl, defaults.tiktokUrl)
   };
 }
 
@@ -160,7 +238,8 @@ export class SupabaseAdminDataSource implements AdminDataSource {
         const row = assertOk(
           await this.client.from("catalog_items").select("*").eq("id", id).maybeSingle<CatalogRow>()
         );
-        return row ? catalogItemFromRow(row) : null;
+        if (row) return mergeCatalogItemsWithBundled([catalogItemFromRow(row)])[0] ?? catalogItemFromRow(row);
+        return bundledCatalogItems.find((item) => item.id === id) ?? null;
       },
       create: async (input = {}) => {
         const created = createCatalogItem([], `catalog-${Date.now().toString(36)}`).at(0);
@@ -179,7 +258,7 @@ export class SupabaseAdminDataSource implements AdminDataSource {
       },
       reorder: async (ids) => {
         const rows = assertOk(await this.client.rpc("reorder_catalog_items", { ordered_ids: ids })) as CatalogRow[];
-        return rows.map(catalogItemFromRow);
+        return mergeCatalogItemsWithBundled(rows.map(catalogItemFromRow));
       },
       delete: async (id) => {
         assertOk(await this.client.from("catalog_items").delete().eq("id", id));
@@ -274,7 +353,7 @@ export class SupabaseAdminDataSource implements AdminDataSource {
     const rows = assertOk(
       await query.order("sort_order", { ascending: true }).order("name", { ascending: true }).order("id", { ascending: true })
     ) as CatalogRow[];
-    return rows.map(catalogItemFromRow);
+    return mergeCatalogItemsWithBundled(rows.map(catalogItemFromRow));
   }
 
   private async listTestimonials() {
@@ -290,6 +369,9 @@ export class SupabaseAdminDataSource implements AdminDataSource {
         const row = assertOk(
           await this.client.from("site_content").select("value").eq("key", key).maybeSingle<{ value: Partial<T> }>()
         );
+        if (key === "contact") {
+          return contactFromSiteContent(row?.value as Partial<EditableContact> | undefined) as T;
+        }
         return {
           ...getDefaultAdminContent()[key],
           ...(row?.value ?? {})
