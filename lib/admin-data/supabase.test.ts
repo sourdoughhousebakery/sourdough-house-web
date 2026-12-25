@@ -194,4 +194,118 @@ describe("mergeCatalogItemsWithBundled", () => {
       price: "$14"
     });
   });
+
+  const aliasedCatalogPairs = [
+    {
+      persistedId: "hotplate-mixed-sourdough-cookie-box",
+      persistedName: "Mixed Sourdough Cookie Box",
+      bundledId: "cookie-box-mixed-2-dozen",
+      bundledName: "Sourdough Cookie Box: 2 Dozen Mixed Box"
+    },
+    {
+      persistedId: "hotplate-snickerdoodle-cookie-box-12",
+      persistedName: "Sourdough Snickerdoodle Cookie Box (12)",
+      bundledId: "cookie-box-snickerdoodles-dozen",
+      bundledName: "Sourdough Cookie Box: 1 Dozen Snickerdoodles"
+    },
+    {
+      persistedId: "hotplate-snickerdoodle-cookies",
+      persistedName: "Snickerdoodle Cookies",
+      bundledId: "snickerdoodles",
+      bundledName: "Snickerdoodles"
+    },
+    {
+      persistedId: "hotplate-oatmeal-cream-pies",
+      persistedName: "Oatmeal Cream Pies",
+      bundledId: "oatmeal-cream-pies-2-pack",
+      bundledName: "Oatmeal Cream Pies (2-Pack)"
+    },
+    {
+      persistedId: "hotplate-english-muffins",
+      persistedName: "English Muffins",
+      bundledId: "english-muffins-4-pack",
+      bundledName: "English Muffins (4-Pack)"
+    },
+    {
+      persistedId: "hotplate-cherry-pecan-bread",
+      persistedName: "Cherry Pecan Bread",
+      bundledId: "cherry-pecan-sourdough",
+      bundledName: "Cherry Pecan Sourdough"
+    }
+  ] as const;
+
+  it.each(aliasedCatalogPairs)(
+    "keeps persisted $persistedName and does not append bundled $bundledName",
+    ({ persistedId, persistedName, bundledId, bundledName }) => {
+      const bundled = bundledCatalogItems.find((item) => item.id === bundledId);
+      expect(bundled?.name).toBe(bundledName);
+
+      const merged = mergeCatalogItemsWithBundled(
+        [
+          catalogItem({
+            id: persistedId,
+            name: persistedName,
+            description: `Persisted ${persistedName}`
+          })
+        ],
+        bundledCatalogItems
+      );
+
+      expect(merged.find((item) => item.id === persistedId)).toMatchObject({
+        id: persistedId,
+        name: persistedName,
+        description: `Persisted ${persistedName}`
+      });
+      expect(merged.filter((item) => item.id === bundledId)).toHaveLength(0);
+      expect(merged.filter((item) => item.name.trim().toLowerCase() === bundledName.toLowerCase())).toHaveLength(0);
+      expect(merged.map((item) => item.id)).toContain("strawberry-sweet-rolls");
+      expect(merged.map((item) => item.id)).toContain("blueberry-lemon-sweet-rolls");
+      expect(merged.map((item) => item.id)).toContain("cinnamon-pecan-rolls");
+    }
+  );
+
+  it("matches aliased persisted names even when the persisted ID is not the Hotplate ID", () => {
+    const merged = mergeCatalogItemsWithBundled(
+      [
+        catalogItem({
+          id: "legacy-english-muffins",
+          name: "  English Muffins  ",
+          description: "Persisted English Muffins"
+        })
+      ],
+      bundledCatalogItems
+    );
+
+    expect(merged.find((item) => item.id === "legacy-english-muffins")?.description).toBe("Persisted English Muffins");
+    expect(merged.filter((item) => item.id === "english-muffins-4-pack")).toHaveLength(0);
+    expect(merged.map((item) => item.id)).toContain("strawberry-sweet-rolls");
+  });
+
+  it("applies bundled image and note fallbacks to aliased persisted items", () => {
+    const muffins = bundledCatalogItems.find((item) => item.id === "english-muffins-4-pack");
+    expect(muffins?.image).toBe("/catalog/real/english-muffins-4.webp");
+    expect(muffins?.note).toBe("4-pack");
+
+    const merged = mergeCatalogItemsWithBundled(
+      [
+        catalogItem({
+          id: "hotplate-english-muffins",
+          name: "English Muffins",
+          description: "Admin kept this muffin description",
+          image: "https://images.unsplash.com/photo-1509440159596-0249088772ff",
+          note: "   ",
+          price: "$6"
+        })
+      ],
+      bundledCatalogItems
+    );
+
+    expect(merged.find((item) => item.id === "hotplate-english-muffins")).toMatchObject({
+      description: "Admin kept this muffin description",
+      image: "/catalog/real/english-muffins-4.webp",
+      note: "4-pack",
+      price: "$6"
+    });
+    expect(merged.filter((item) => item.id === "english-muffins-4-pack")).toHaveLength(0);
+  });
 });
