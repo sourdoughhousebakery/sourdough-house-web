@@ -24,9 +24,9 @@ describe("menu category mapping", () => {
     expect(items.filter((item) => item.menuCategory === "Cookies & Brownies")).toHaveLength(6);
     expect(items.find((item) => item.name === "Cosmic Brownie")?.menuCategory).toBe("Cookies & Brownies");
     expect(items.find((item) => item.name === "Birthday Cake Cookies")?.menuCategory).toBe("Cookies & Brownies");
-    expect(items.filter((item) => item.menuCategory === "Flights")).toHaveLength(5);
-    expect(items.find((item) => item.name === "Sourdough Bread Flight")?.menuCategory).toBe("Flights");
-    expect(items.find((item) => item.name === "Sourdough Cookie Box: 2 Dozen Mixed Box")?.menuCategory).toBe("Flights");
+    expect(items.filter((item) => item.menuCategory === "Flights & Boxes")).toHaveLength(5);
+    expect(items.find((item) => item.name === "Sourdough Bread Flight")?.menuCategory).toBe("Flights & Boxes");
+    expect(items.find((item) => item.name === "Sourdough Cookie Box: 2 Dozen Mixed Box")?.menuCategory).toBe("Flights & Boxes");
     expect(items.find((item) => item.name === "English Muffins (4-Pack)")?.menuCategory).toBe("Breads");
     expect(items.find((item) => item.name === "Classic Original Sourdough")?.menuCategory).toBe("Breads");
     expect(items.find((item) => item.name === "Lemon Blueberry Scones")?.menuCategory).toBe("Scones");
@@ -35,10 +35,10 @@ describe("menu category mapping", () => {
   it("filters by the selected tab", () => {
     const items = [
       { menuCategory: "Breads" as const },
-      { menuCategory: "Flights" as const }
+      { menuCategory: "Flights & Boxes" as const }
     ];
     expect(filterItemsByTab(items, "All")).toHaveLength(2);
-    expect(filterItemsByTab(items, "Flights")).toEqual([{ menuCategory: "Flights" }]);
+    expect(filterItemsByTab(items, "Flights & Boxes")).toEqual([{ menuCategory: "Flights & Boxes" }]);
   });
 
   it("assigns rotation badges from item names", () => {
@@ -50,7 +50,7 @@ describe("menu category mapping", () => {
   });
 
   it("keeps flights out of bread and scone tabs", () => {
-    expect(mapMenuCategory("Sourdough Bread Flight", "Bread")).toBe("Flights");
-    expect(mapMenuCategory("Sourdough Cookie Box: 1 Dozen Ranger", "Cookies")).toBe("Flights");
+    expect(mapMenuCategory("Sourdough Bread Flight", "Bread")).toBe("Flights & Boxes");
+    expect(mapMenuCategory("Sourdough Cookie Box: 1 Dozen Ranger", "Cookies")).toBe("Flights & Boxes");
   });
 });

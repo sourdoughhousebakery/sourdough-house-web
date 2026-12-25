@@ -1,4 +1,4 @@
-export const MENU_TABS = ["All", "Breads", "Sweet Rolls", "Scones", "Cookies & Brownies", "Flights"] as const;
+export const MENU_TABS = ["All", "Breads", "Sweet Rolls", "Scones", "Cookies & Brownies", "Flights & Boxes"] as const;
 
 export type MenuTab = (typeof MENU_TABS)[number];
 export type MenuCategory = Exclude<MenuTab, "All">;
@@ -18,7 +18,7 @@ export function mapMenuCategory(name: string, category = ""): MenuCategory {
   const itemName = normalize(name);
   const itemCategory = normalize(category);
 
-  if (isFlightItem(name, category)) return "Flights";
+  if (isFlightItem(name, category)) return "Flights & Boxes";
   if (itemCategory.includes("scone") || itemName.includes("scone")) return "Scones";
   if (
     itemCategory.includes("cookie") ||

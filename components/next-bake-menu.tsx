@@ -91,7 +91,7 @@ export function NextBakeMenu({
   const isDropLive = isBakeDropLive(bakeStatus);
   const visible = useMemo(() => filterItemsByTab(items, tab), [items, tab]);
   const flights = visible.filter((item) => item.isFlight);
-  const showFlights = (tab === "All" || tab === "Flights") && flights.length > 0;
+  const showFlights = (tab === "All" || tab === "Flights & Boxes") && flights.length > 0;
   const gridItems = showFlights ? visible.filter((item) => !item.isFlight) : visible;
 
   return (
@@ -189,7 +189,7 @@ export function NextBakeMenu({
         </div>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {gridItems.map((item) => {
           const copy = cardCopy(item);
           return (
@@ -221,18 +221,20 @@ export function NextBakeMenu({
               </div>
               <Badge item={item} />
               <p className="text-sm leading-6 text-ink-muted">{copy.description}</p>
-              {copy.packLine ? (
-                <p className="text-sm font-semibold leading-6 text-espresso">{copy.packLine}</p>
-              ) : null}
-              {isDropLive ? (
-                item.isAvailable ? (
-                  <ButtonLink href={orderUrl} external className="mt-auto self-start min-h-10 px-4">
-                    Pre-Order
-                  </ButtonLink>
-                ) : (
-                  <span className="mt-auto text-sm font-bold text-ink-muted">Sold Out for This Bake</span>
-                )
-              ) : null}
+              <div className="mt-auto flex flex-col gap-3 pt-2">
+                {copy.packLine ? (
+                  <p className="text-sm font-semibold leading-6 text-espresso">{copy.packLine}</p>
+                ) : null}
+                {isDropLive ? (
+                  item.isAvailable ? (
+                    <ButtonLink href={orderUrl} external className="self-start min-h-10 px-4">
+                      Pre-Order
+                    </ButtonLink>
+                  ) : (
+                    <span className="text-sm font-bold text-ink-muted">Sold Out for This Bake</span>
+                  )
+                ) : null}
+              </div>
             </div>
           </article>
           );
