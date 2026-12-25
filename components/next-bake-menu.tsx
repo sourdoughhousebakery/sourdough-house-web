@@ -19,10 +19,28 @@ const badgeClass = {
 
 function Badge({ item }: { item: NextBakeMenuItem }) {
   if (!item.isAvailable) {
-    return <span className="inline-flex rounded-full px-2.5 py-1 text-xs font-bold badge-soldout">Sold Out</span>;
+    return <span className="inline-flex w-fit self-start rounded-full px-2.5 py-1 text-xs font-bold badge-soldout">Sold Out</span>;
   }
   if (!item.badge) return null;
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${badgeClass[item.badge]}`}>{item.badge}</span>;
+  return (
+    <span className={`inline-flex w-fit self-start rounded-full px-2.5 py-1 text-xs font-bold ${badgeClass[item.badge]}`}>
+      {item.badge}
+    </span>
+  );
+}
+
+function cardCopy(item: NextBakeMenuItem) {
+  const note = item.note?.trim() ?? "";
+  if (!note) return { description: item.description, packLine: null };
+
+  const description = item.description.includes(note)
+    ? item.description.replace(note, "").replace(/\s+/g, " ").trim()
+    : item.description;
+
+  return {
+    description: description || item.description,
+    packLine: note
+  };
 }
 
 function toDetail(item: NextBakeMenuItem, orderUrl: string, isDropLive: boolean): MenuItemDetail {
@@ -172,7 +190,9 @@ export function NextBakeMenu({
       ) : null}
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {gridItems.map((item) => (
+        {gridItems.map((item) => {
+          const copy = cardCopy(item);
+          return (
           <article
             key={item.id}
             className="flex h-full flex-col overflow-hidden rounded-[16px] border border-border-warm bg-cream-soft shadow-card"
@@ -200,7 +220,10 @@ export function NextBakeMenu({
                 ) : null}
               </div>
               <Badge item={item} />
-              <p className="line-clamp-2 text-sm leading-6 text-ink-muted">{item.description}</p>
+              <p className="text-sm leading-6 text-ink-muted">{copy.description}</p>
+              {copy.packLine ? (
+                <p className="text-sm font-semibold leading-6 text-espresso">{copy.packLine}</p>
+              ) : null}
               {isDropLive ? (
                 item.isAvailable ? (
                   <ButtonLink href={orderUrl} external className="mt-auto self-start min-h-10 px-4">
@@ -212,7 +235,8 @@ export function NextBakeMenu({
               ) : null}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       {visible.length === 0 ? (

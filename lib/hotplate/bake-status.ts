@@ -112,7 +112,7 @@ export function formatBakeDropStatus(
   if (!pickupDateLabel || ordersClosed) return closed;
 
   const closeWeekday = closeAt !== null && closeZone ? weekdayLabel(closeAt, closeZone) : "Thu";
-  const closeHour = closeAt !== null && closeZone ? hourLabel(closeAt, closeZone) : "7 PM";
+  const closeHour = closeAt !== null && closeZone ? hourLabel(closeAt, closeZone) : "6 PM";
   const closingSoon =
     closeAt !== null &&
     closeZone !== null &&

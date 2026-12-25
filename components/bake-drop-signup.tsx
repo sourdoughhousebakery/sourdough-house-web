@@ -1,7 +1,27 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { BAKE_DROP_MESSAGES, isValidBakeDropEmail, type BakeDropSignupStatus } from "@/lib/bake-drop/email";
+
+const BAKE_DROP_HASH = "#bake-drop-list";
+
+function isBakeDropHref(href: string) {
+  try {
+    const url = new URL(href, window.location.origin);
+    return url.pathname === "/" && url.hash === BAKE_DROP_HASH;
+  } catch {
+    return href === BAKE_DROP_HASH || href === `/${BAKE_DROP_HASH}`;
+  }
+}
+
+function scrollToBakeDropSignup() {
+  const section = document.getElementById("bake-drop-list");
+  const input = document.getElementById("bake-drop-email");
+  section?.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => {
+    input?.focus({ preventScroll: true });
+  }, 80);
+}
 
 type FormState = "idle" | "submitting" | BakeDropSignupStatus;
 
@@ -16,6 +36,34 @@ export function BakeDropSignup({ hotplateUrl }: { hotplateUrl: string }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<FormState>("idle");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement | null)?.closest("a");
+      if (!link || window.location.pathname !== "/") return;
+      if (!isBakeDropHref(link.getAttribute("href") ?? "")) return;
+      event.preventDefault();
+      if (window.location.hash !== BAKE_DROP_HASH) {
+        window.history.pushState(null, "", BAKE_DROP_HASH);
+      }
+      scrollToBakeDropSignup();
+    };
+
+    const onHashChange = () => {
+      if (window.location.hash === BAKE_DROP_HASH) scrollToBakeDropSignup();
+    };
+
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", onHashChange);
+    if (window.location.hash === BAKE_DROP_HASH) {
+      window.requestAnimationFrame(scrollToBakeDropSignup);
+    }
+
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,13 +96,13 @@ export function BakeDropSignup({ hotplateUrl }: { hotplateUrl: string }) {
   }
 
   return (
-    <section id="bake-drop-list" className="px-5 pb-10">
+    <section id="bake-drop-list" className="scroll-mt-24 px-5 pb-10">
       <div className="mx-auto max-w-6xl rounded-[16px] border border-border-warm bg-cream-soft p-5 shadow-card md:p-6">
         <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
             <h2 className="font-serif text-3xl text-espresso md:text-[2rem]">Join the Bake Drop List</h2>
             <p className="mt-2 text-sm leading-6 text-ink-muted md:text-base">
-              Get email reminders before pre-orders close Thursday at 7 PM.
+              Get email reminders before pre-orders close Thursday at 6 PM.
             </p>
           </div>
           <form onSubmit={onSubmit} className="grid gap-3" noValidate>

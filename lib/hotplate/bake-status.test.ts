@@ -5,7 +5,7 @@ import { parseHotplateSchedule } from "./schedule";
 const detail = {
   isPickupEnabled: true,
   orderCutoffType: "Specific Time",
-  orderCutoffTime: Date.parse("2027-01-08T01:00:00Z"),
+  orderCutoffTime: Date.parse("2027-01-08T00:00:00Z"),
   timeWindows: {
     porch: {
       startTime: Date.parse("2027-01-09T15:00:00Z"),
@@ -26,7 +26,7 @@ describe("formatBakeDropStatus", () => {
     expect(status.kind).toBe("open");
     expect(status.state).toBe("open");
     expect(status.ordersOpen).toBe(true);
-    expect(status.menuLine).toBe("Next Porch Pickup: Sat, Jan 9 · Orders close Thu 7 PM");
+    expect(status.menuLine).toBe("Next Porch Pickup: Sat, Jan 9 · Orders close Thu 6 PM");
     expect(status.heroLine).toContain("Next Porch Pickup: Sat, Jan 9");
     expect(status.ordersOpen).toBe(true);
   });
@@ -39,7 +39,7 @@ describe("formatBakeDropStatus", () => {
 
     expect(status.kind).toBe("closing-soon");
     expect(isBakeDropLive(status)).toBe(true);
-    expect(status.heroLine).toContain("Last call! Pre-orders close tonight at 7 PM");
+    expect(status.heroLine).toContain("Last call! Pre-orders close tonight at 6 PM");
     expect(status.heroLine).toContain("Sat, Jan 9 pickup");
   });
 
